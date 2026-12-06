@@ -113,6 +113,70 @@ paths:
               schema: { $ref: '#/components/schemas/RoutineConflict' }
         '500': { $ref: '#/components/responses/ServerError' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /routines:
+    get:
+      operationId: listRoutines
+      summary: List the caller's routines, most recently updated first
+      responses:
+        '200':
+          description: Routine summaries with exercise and set counts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RoutineSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      operationId: createRoutine
+      summary: Create a personal routine
+      requestBody: { $ref: '#/components/requestBodies/RoutineInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Routine' }
+        '400': { $ref: '#/components/responses/InvalidJson' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/RoutineValidationError' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /routines/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    get:
+      operationId: getRoutine
+      summary: Get a routine with exercises and sets in position order
+      responses:
+        '200': { $ref: '#/components/responses/Routine' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    put:
+      operationId: updateRoutine
+      summary: Replace a personal routine and its exercise and set lists
+      description: Replaces the lists atomically. Remove unavailable exercises before saving, including previously added exercises that are now deleted.
+      requestBody: { $ref: '#/components/requestBodies/RoutineInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Routine' }
+        '400': { $ref: '#/components/responses/InvalidJson' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/RoutineValidationError' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    delete:
+      operationId: deleteRoutine
+      summary: Delete a personal routine
+      responses:
+        '204':
+          description: Routine, routine exercise entries, and target sets deleted. Library exercises and workout history are unchanged.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
 components:
   securitySchemes:
     bearerAuth:
@@ -124,6 +188,11 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ExerciseInput' }
+    RoutineInput:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/RoutineInput' }
   responses:
     Exercise:
       description: Saved exercise
@@ -168,6 +237,23 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+    Routine:
+      description: Routine detail
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Routine' }
+    RoutineValidationError:
+      description: Routine fields failed validation. Nested paths use zero-based request array indexes.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              code: validation_error
+              message: Please check the highlighted fields.
+              fields:
+                exercises.0.exerciseId: This exercise is not available.
+                exercises.1.sets.0.targetReps: Enter a whole number from 1 to 100.
   schemas:
     Id:
       type: integer
@@ -230,6 +316,83 @@ components:
             fields:
               type: object
               additionalProperties: { type: string }
+    RoutineSummary:
+      type: object
+      required: [id, name, description, exerciseCount, setCount, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        exerciseCount: { type: integer, minimum: 0, maximum: 50 }
+        setCount: { type: integer, minimum: 0, maximum: 2500 }
+        updatedAt: { type: string, format: date-time }
+    Routine:
+      type: object
+      required: [id, name, description, exercises]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        exercises:
+          type: array
+          items: { $ref: '#/components/schemas/RoutineExercise' }
+    RoutineExercise:
+      type: object
+      required: [id, position, restSeconds, exercise, sets]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        position: { type: integer, minimum: 1, maximum: 50 }
+        restSeconds: { type: integer, minimum: 0, maximum: 600 }
+        exercise:
+          type: object
+          required: [id, name, muscleGroup, isSystem, deleted]
+          properties:
+            id: { $ref: '#/components/schemas/Id' }
+            name: { type: string }
+            muscleGroup: { $ref: '#/components/schemas/MuscleGroup' }
+            isSystem: { type: boolean }
+            deleted: { type: boolean }
+        sets:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/RoutineTargetSet'
+              - type: object
+                required: [position]
+                properties:
+                  position: { type: integer, minimum: 1, maximum: 50 }
+    RoutineInput:
+      type: object
+      required: [name, exercises]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100, description: Length after trimming. }
+        description: { type: [string, 'null'], maxLength: 1000, description: Length after trimming. Blank values are stored as null. }
+        exercises:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: Array order determines position. Each exercise ID may occur only once.
+          items: { $ref: '#/components/schemas/RoutineExerciseInput' }
+    RoutineExerciseInput:
+      type: object
+      required: [exerciseId, sets]
+      properties:
+        exerciseId:
+          $ref: '#/components/schemas/Id'
+          description: ID of an active system exercise or an active exercise owned by the caller.
+        restSeconds: { type: integer, minimum: 0, maximum: 600, default: 120, description: Zero disables the rest timer. }
+        sets:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: Array order determines set position.
+          items: { $ref: '#/components/schemas/RoutineTargetSet' }
+    RoutineTargetSet:
+      type: object
+      required: [targetWeight, targetReps]
+      properties:
+        targetWeight: { type: number, minimum: 0, maximum: 1000, multipleOf: 0.01, description: Target weight in kilograms. }
+        targetReps: { type: integer, minimum: 1, maximum: 100, description: Send a JSON integer without a fraction or exponent. }
     RoutineConflict:
       allOf:
         - $ref: '#/components/schemas/Error'

@@ -10,6 +10,8 @@ use App\Exercise\ExerciseService;
 use App\Exercise\MuscleGroupController;
 use App\Http\Request;
 use App\Http\Router;
+use App\Routine\RoutineController;
+use App\Routine\RoutineService;
 
 require dirname(__DIR__) . '/src/bootstrap.php';
 
@@ -49,6 +51,22 @@ foreach ($exerciseRoutes as [$method, $path, $action]) {
     $router->add($method, $path, static function (Request $request, array $params) use ($action): void {
         $db = database();
         $controller = new ExerciseController(new ExerciseService($db), new TokenAuth($db));
+        $controller->$action($request, ...array_values($params));
+    });
+}
+
+$routineRoutes = [
+    ['GET', '/api/routines', 'index'],
+    ['POST', '/api/routines', 'create'],
+    ['GET', '/api/routines/{id}', 'show'],
+    ['PUT', '/api/routines/{id}', 'update'],
+    ['DELETE', '/api/routines/{id}', 'delete'],
+];
+
+foreach ($routineRoutes as [$method, $path, $action]) {
+    $router->add($method, $path, static function (Request $request, array $params) use ($action): void {
+        $db = database();
+        $controller = new RoutineController(new RoutineService($db), new TokenAuth($db));
         $controller->$action($request, ...array_values($params));
     });
 }
