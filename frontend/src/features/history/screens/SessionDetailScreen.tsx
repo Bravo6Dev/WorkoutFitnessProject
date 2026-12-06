@@ -8,11 +8,11 @@ import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { PageHeader } from '../../../components/PageHeader';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
 import { PersonalBestMark } from '../../../components/session/PersonalBestMark';
+import { formatDate } from '../../../utils/dates';
 import { formatKg, formatNumber } from '../../../utils/formatNumber';
 import { HistoryLoadState } from '../components/HistoryLoadState';
 import { SessionExerciseTitle } from '../components/SessionExerciseTitle';
 import { useHistoryQuery, useSession } from '../hooks/useHistoryQuery';
-import { formatSessionDate } from '../utils/formatSessionDate';
 
 export function SessionDetailScreen() {
   const { id = '' } = useParams();
@@ -25,7 +25,7 @@ function SessionDetail({ id }: { id: string }) {
   return (
     <Stack spacing={2.5}>
       <Button component={Link} to="/history" sx={{ alignSelf: 'flex-start' }}>Back to history</Button>
-      <PageHeader title={session?.name ?? 'Workout details'} description={session && formatSessionDate(session.sessionDate)} />
+      <PageHeader title={session?.name ?? 'Workout details'} description={session && formatDate(session.sessionDate)} />
       {session ? <SessionResults session={session} /> : <HistoryLoadState error={error} retry={retry} label="Loading workout" />}
     </Stack>
   );
@@ -64,7 +64,9 @@ function SessionResults({ session }: { session: Session }) {
         {formatNumber(session.setCount)} sets · {formatNumber(session.repCount)} reps · {formatKg(session.volume)} total volume
       </Typography>
       {session.notes && <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{session.notes}</Typography>}
-      {session.exercises.map(({ id, exercise, sets, volume }) => (
+      {session.exercises.map(({ id, exercise, sets, volume }) => {
+        const personalBests = recordSetLabels(sets, session.id, recordsByExercise.get(exercise.id));
+        return (
         <Stack component="section" key={id} spacing={1} aria-labelledby={`saved-exercise-${id}`}>
           <SessionExerciseTitle exercise={exercise} headingId={`saved-exercise-${id}`} />
           <TableContainer sx={{ bgcolor: 'background.paper' }}>
@@ -83,7 +85,7 @@ function SessionResults({ session }: { session: Session }) {
                     <TableCell component="th" scope="row">
                       <Stack direction="row" alignItems="center" gap={1}>
                         {set.position}
-                        <SetPersonalBest set={set} record={recordsByExercise.get(exercise.id)} />
+                        {personalBests.has(set.id) && <PersonalBestMark label={`Personal best: ${personalBests.get(set.id)?.join(', ')}`} />}
                       </Stack>
                     </TableCell>
                     <TableCell align="right">{formatNumber(set.weight)}</TableCell>
@@ -99,7 +101,8 @@ function SessionResults({ session }: { session: Session }) {
             </Table>
           </TableContainer>
         </Stack>
-      ))}
+        );
+      })}
       <ConfirmDialog open={confirm} title="Delete this workout permanently?"
         description="Its sets will be removed from your history and statistics. Exercises stay in your library."
         confirmLabel="Delete workout" pending={deleting} onCancel={() => setConfirm(false)} onConfirm={() => void remove()}>
@@ -109,12 +112,20 @@ function SessionResults({ session }: { session: Session }) {
   );
 }
 
-function SetPersonalBest({ set, record }: { set: Session['exercises'][number]['sets'][number]; record?: PersonalRecord }) {
-  if (!record) return null;
-  const metrics = [
-    set.weight === record.bestWeight.value && 'weight',
-    set.reps === record.bestReps.value && 'reps',
-    set.volume === record.bestVolume.value && 'set volume',
-  ].filter(Boolean);
-  return metrics.length ? <PersonalBestMark label={`Personal best: ${metrics.join(', ')}`} /> : null;
+function recordSetLabels(sets: Session['exercises'][number]['sets'], sessionId: number, record?: PersonalRecord) {
+  const labels = new Map<number, string[]>();
+  if (!record) return labels;
+  const { bestWeight, bestReps, bestVolume } = record;
+  const byId = [...sets].sort((left, right) => left.id - right.id);
+  const matches = [
+    ['weight', bestWeight, byId.find((set) => set.weight === bestWeight.value && set.reps === bestWeight.reps)],
+    ['reps', bestReps, byId.find((set) => set.reps === bestReps.value && set.weight === bestReps.weight)],
+    ['set volume', bestVolume, byId.find((set) => set.volume === bestVolume.value && set.weight === bestVolume.weight && set.reps === bestVolume.reps)],
+  ] as const;
+  for (const [label, metric, set] of matches) {
+    if (metric.sessionId === sessionId && metric.value > 0 && set) {
+      labels.set(set.id, [...(labels.get(set.id) ?? []), label]);
+    }
+  }
+  return labels;
 }

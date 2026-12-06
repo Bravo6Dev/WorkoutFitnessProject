@@ -1,15 +1,22 @@
 import { Box, MenuItem, Stack, TextField, Typography, useTheme } from '@mui/material';
 import { BarChart } from '@mui/x-charts/BarChart';
+import { axisClasses } from '@mui/x-charts/ChartsAxis';
+import { chartsGridClasses } from '@mui/x-charts/ChartsGrid';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { useState } from 'react';
 import type { Stats } from '../../../api/stats';
 import { EmptyState } from '../../../components/EmptyState';
+import { formatDate, formatShortDate } from '../../../utils/dates';
 import { formatKg, formatNumber } from '../../../utils/formatNumber';
-import { formatDate } from '../utils/dates';
 
 const chartGrid = { display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' } };
 const chartSurface = { bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider', pt: 1.5 };
 const chartMargin = { left: 65, right: 24, top: 12, bottom: 36 };
+const chartSx = {
+  [`& .${chartsGridClasses.line}`]: { stroke: 'divider', strokeWidth: 1 },
+  [`& .${axisClasses.line}`]: { stroke: 'divider', strokeWidth: 1 },
+  [`& .${axisClasses.tickLabel}`]: { fill: 'text.secondary' },
+};
 
 export function WeeklyCharts({ weeks, hasWorkouts }: { weeks: Stats['weekly']; hasWorkouts: boolean }) {
   const { palette } = useTheme();
@@ -24,10 +31,10 @@ export function WeeklyCharts({ weeks, hasWorkouts }: { weeks: Stats['weekly']; h
         ] as const).map(({ metric, title, format }) => (
           <Box key={metric} sx={chartSurface}>
             <Typography variant="h3" sx={{ px: 2 }}>{title}</Typography>
-            <BarChart title={title} height={205} margin={chartMargin} skipAnimation
+            <BarChart title={title} height={205} margin={chartMargin} grid={{ horizontal: true }} sx={chartSx} skipAnimation
               slotProps={{ legend: { hidden: true }, noDataOverlay: { message: 'No workouts in this period' } }}
-              xAxis={[{ scaleType: 'band', data: visibleWeeks.map(({ weekStart }) => weekStart), valueFormatter: (date, context) => formatDate(date, context.location !== 'tick') }]}
-              yAxis={[metric === 'sessions' ? { min: 0, tickMinStep: 1 } : { min: 0 }]}
+              xAxis={[{ scaleType: 'band', disableTicks: true, data: visibleWeeks.map(({ weekStart }) => weekStart), valueFormatter: (date, context) => context.location === 'tick' ? formatShortDate(date) : formatDate(date) }]}
+              yAxis={[{ min: 0, disableTicks: true, tickMinStep: metric === 'sessions' ? 1 : undefined }]}
               series={[{ label: title, data: visibleWeeks.map((week) => week[metric]), color: palette.primary.main, valueFormatter: (value) => value === null ? '' : format(value) }]} />
           </Box>
         ))}
@@ -61,13 +68,13 @@ export function ExerciseProgress({ exercises }: { exercises: Stats['exercises'] 
         ] as const).map(({ metric, title }) => (
           <Box key={metric} sx={chartSurface}>
             <Typography variant="h3" sx={{ px: 2 }}>{title}</Typography>
-            <LineChart title={`${selected.exercise.name}: ${title} by session date`} height={205} margin={chartMargin} slotProps={{ legend: { hidden: true } }} skipAnimation
-              xAxis={[{ scaleType: 'point', data: points.map(({ sessionId }) => sessionId), valueFormatter: (sessionId, context) => {
+            <LineChart title={`${selected.exercise.name}: ${title} by session date`} height={205} margin={chartMargin} grid={{ horizontal: true }} sx={chartSx} slotProps={{ legend: { hidden: true } }} skipAnimation
+              xAxis={[{ scaleType: 'point', disableTicks: true, data: points.map(({ sessionId }) => sessionId), valueFormatter: (sessionId, context) => {
                 const date = dates.get(sessionId);
                 if (!date) return '';
-                return context.location === 'tick' ? formatDate(date, false) : `${formatDate(date)} · Workout ${sessionId}`;
+                return context.location === 'tick' ? formatShortDate(date) : `${formatDate(date)} · Workout ${sessionId}`;
               } }]}
-              yAxis={[{ min: 0 }]}
+              yAxis={[{ min: 0, disableTicks: true }]}
               series={[{ label: title, data: points.map((point) => point[metric]), color: palette.primary.main, curve: 'linear', valueFormatter: (value) => value === null ? '' : formatKg(value) }]} />
           </Box>
         ))}

@@ -1,15 +1,5 @@
 import type { DateRange } from '../../../api/stats';
-
-const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const fullDate = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
-
-function atMidnight(date: string) {
-  return new Date(`${date}T00:00:00Z`);
-}
-
-export function formatDate(date: string, includeYear = true) {
-  return (includeYear ? fullDate : shortDate).format(atMidnight(date));
-}
+import { atMidnight } from '../../../utils/dates';
 
 export function lastDays(days: number, today: string): DateRange {
   const start = atMidnight(today);

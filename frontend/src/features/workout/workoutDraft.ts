@@ -3,6 +3,11 @@ import type { Routine } from '../../api/routines';
 import { localToday, prepareSessionInput } from '../../utils/sessionInput';
 
 export const noCompletedSets = 'Complete at least one set before finishing the workout.';
+export const maxRestSeconds = 600;
+
+export function clampRestSeconds(seconds: number) {
+  return Math.min(maxRestSeconds, Math.max(0, seconds));
+}
 
 export interface WorkingSet {
   id: number;
@@ -56,7 +61,7 @@ export function nextSet(sets: WorkingSet[]): WorkingSet {
 }
 
 export function restError(value: string) {
-  return !/^\d+$/.test(value) || Number(value) > 600 ? 'Enter a whole number from 0 to 600.' : undefined;
+  return !/^\d+$/.test(value) || Number(value) > maxRestSeconds ? `Enter a whole number from 0 to ${maxRestSeconds}.` : undefined;
 }
 
 export function prepareSession(draft: WorkoutDraft) {

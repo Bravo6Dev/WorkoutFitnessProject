@@ -3,22 +3,23 @@ import { useCallback, useState, type FormEvent } from 'react';
 import { getRecords, getStats, type DateRange, type Stats } from '../../../api/stats';
 import { PageHeader } from '../../../components/PageHeader';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
+import { formatDateRange } from '../../../utils/dates';
 import { formatKg, formatNumber } from '../../../utils/formatNumber';
 import { localToday } from '../../../utils/sessionInput';
 import { RecordsTable } from '../components/RecordsTable';
 import { ExerciseProgress, WeeklyCharts } from '../components/StatsCharts';
 import { useResults } from '../hooks/useResults';
-import { formatDate, lastDays, validateRange } from '../utils/dates';
+import { lastDays, validateRange } from '../utils/dates';
 
 type Period = 7 | 30 | 90 | 'all' | 'custom';
 
 function resolveRangeText(range: DateRange | undefined, stats: Stats | undefined, today: string) {
-  if (range) return `${formatDate(range.from)} – ${formatDate(range.to)}`;
+  if (range) return formatDateRange(range.from, range.to);
   const first = stats?.exercises.reduce<string | undefined>((earliest, { points }) => {
     const date = points[0]?.sessionDate;
     return date && (!earliest || date < earliest) ? date : earliest;
   }, undefined);
-  return first ? `${formatDate(first)} – ${formatDate(today)}` : 'All saved workout dates';
+  return first ? formatDateRange(first, today) : 'All saved workout dates';
 }
 
 export function StatsScreen() {

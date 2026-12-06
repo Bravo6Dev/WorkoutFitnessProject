@@ -1,13 +1,12 @@
-import ChevronRight from '@mui/icons-material/ChevronRight';
-import { Box, Button, List, ListItem, ListItemButton, Stack, Typography } from '@mui/material';
-import { Link } from 'react-router-dom';
+import { Box, Button, Link, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import { listSessions } from '../../../api/sessions';
 import { EmptyState } from '../../../components/EmptyState';
 import { PageHeader } from '../../../components/PageHeader';
+import { formatShortDate } from '../../../utils/dates';
 import { formatKg, formatNumber } from '../../../utils/formatNumber';
 import { HistoryLoadState } from '../components/HistoryLoadState';
 import { useHistoryQuery } from '../hooks/useHistoryQuery';
-import { formatSessionDate } from '../utils/formatSessionDate';
 
 export function HistoryScreen() {
   const { data: sessions, error, retry } = useHistoryQuery(listSessions, 'Could not load workout history. Try again.');
@@ -16,31 +15,42 @@ export function HistoryScreen() {
     <Stack spacing={2.5}>
       <PageHeader title="History" />
       {!sessions ? <HistoryLoadState error={error} retry={retry} label="Loading workout history" /> : sessions.length === 0 ? (
-        <EmptyState message="No workouts saved yet" action={<Button component={Link} to="/workout" variant="contained">Start a workout</Button>} />
+        <EmptyState message="No workouts saved yet" action={<Button component={RouterLink} to="/workout" variant="contained">Start a workout</Button>} />
       ) : (
-        <List disablePadding aria-label="Saved workouts" sx={{ bgcolor: 'background.paper' }}>
-          {sessions.map((session) => (
-            <ListItem key={session.id} disablePadding sx={{ borderBottom: 1, borderColor: 'divider' }}>
-              <ListItemButton component={Link} to={`/history/${session.id}`} sx={{ gap: 1, py: 1.5, px: { xs: 1.5, sm: 2 } }}>
-                <Box sx={{ flex: 1, minWidth: 0, display: 'grid', alignItems: 'center', gap: 1, gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) auto' } }}>
-                  <Box>
-                    <Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{session.name}</Typography>
-                    <Typography component="time" dateTime={session.sessionDate} variant="body2" color="text.secondary">
-                      {formatSessionDate(session.sessionDate)}
-                    </Typography>
-                  </Box>
-                  <Stack direction="row" useFlexGap flexWrap="wrap" columnGap={2} rowGap={0.5}>
-                    <HistoryMetric label={session.exerciseCount === 1 ? 'exercise' : 'exercises'} value={formatNumber(session.exerciseCount)} />
-                    <HistoryMetric label={session.setCount === 1 ? 'set' : 'sets'} value={formatNumber(session.setCount)} />
-                    <HistoryMetric label={session.repCount === 1 ? 'rep' : 'reps'} value={formatNumber(session.repCount)} />
-                    <HistoryMetric label="volume" value={formatKg(session.volume)} />
-                  </Stack>
-                </Box>
-                <ChevronRight color="action" fontSize="small" />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
+        <TableContainer sx={{ bgcolor: 'background.paper' }}>
+          <Table role="table" size="small" aria-label="Saved workouts" sx={{ display: { xs: 'block', sm: 'table' } }}>
+            <TableHead sx={{ display: { xs: 'none', sm: 'table-header-group' } }}>
+              <TableRow>
+                <TableCell>Date</TableCell><TableCell>Name</TableCell>
+                <TableCell align="right">Sets</TableCell><TableCell align="right">Reps</TableCell><TableCell align="right">Volume</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody role="rowgroup" sx={{ display: { xs: 'block', sm: 'table-row-group' } }}>
+              {sessions.map((session) => (
+                <TableRow role="row" key={session.id} hover sx={{
+                  position: 'relative', '&:focus-within': { bgcolor: 'action.hover' },
+                  '&:has(a:focus-visible)': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: -2 },
+                  display: { xs: 'grid', sm: 'table-row' },
+                  gridTemplateColumns: '3.25rem 4.5rem minmax(7rem, 8rem)', justifyContent: 'space-between', alignItems: 'baseline',
+                  px: { xs: 1.5, sm: 0 }, py: { xs: 1, sm: 0 },
+                  borderBottom: { xs: '1px solid', sm: 0 }, borderBottomColor: { xs: 'divider' },
+                  '& > .MuiTableCell-root': { display: { xs: 'block', sm: 'table-cell' }, height: { xs: 'auto', sm: 44 }, borderBottom: { xs: 0, sm: 1 }, borderColor: 'divider', p: { xs: 0, sm: 1 } },
+                }}>
+                  <TableCell role="cell" sx={{ color: 'text.secondary', whiteSpace: 'nowrap', width: { sm: '12%' } }}>
+                    <Box component="time" dateTime={session.sessionDate}>{formatShortDate(session.sessionDate)}</Box>
+                  </TableCell>
+                  <TableCell component="th" role="rowheader" scope="row" sx={{ gridColumn: '2 / -1', overflowWrap: 'anywhere' }}>
+                    <Link component={RouterLink} to={`/history/${session.id}`} color="text.primary" underline="hover"
+                      sx={{ fontWeight: 700, '&::after': { content: '""', position: 'absolute', inset: 0 } }}>{session.name}</Link>
+                  </TableCell>
+                  <HistoryMetric label="Sets" value={formatNumber(session.setCount)} />
+                  <HistoryMetric label="Reps" value={formatNumber(session.repCount)} />
+                  <HistoryMetric label="Volume" value={formatKg(session.volume)} />
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
     </Stack>
   );
@@ -48,8 +58,9 @@ export function HistoryScreen() {
 
 function HistoryMetric({ label, value }: { label: string; value: string }) {
   return (
-    <Typography variant="body2" color="text.secondary">
-      <Box component="span" sx={{ fontWeight: 700, color: 'text.primary' }}>{value}</Box> {label}
-    </Typography>
+    <TableCell role="cell" align="right" sx={{ whiteSpace: 'nowrap', width: { sm: '15%' } }}>
+      <Box component="span" sx={{ display: { sm: 'none' }, typography: 'caption', color: 'text.secondary', mr: 0.5 }}>{label}</Box>
+      {value}
+    </TableCell>
   );
 }

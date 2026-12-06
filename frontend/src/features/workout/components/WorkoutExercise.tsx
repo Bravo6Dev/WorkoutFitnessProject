@@ -6,7 +6,7 @@ import { SetFields } from '../../../components/session/SetFields';
 import { touchTarget } from '../../../theme';
 import { maxEntries } from '../../../utils/sessionInput';
 import { MuscleGroupTag } from '../../library';
-import { restError, type WorkingExercise, type WorkingSet } from '../workoutDraft';
+import { clampRestSeconds, restError, type WorkingExercise, type WorkingSet } from '../workoutDraft';
 
 const touch = { width: touchTarget, height: touchTarget };
 const desktopTarget = { display: { xs: 'none', sm: 'table-cell' }, whiteSpace: 'nowrap' } as const;
@@ -40,7 +40,11 @@ export function WorkoutExercise({ exercise, disabled, fields, onRest, onSet, onD
       <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 1 }}>
         <Typography component="label" htmlFor={restId} variant="body2">Rest</Typography>
         <TextField id={restId} size="small" value={exercise.restSeconds} disabled={disabled} error={!!durationError}
-          onChange={(event) => onRest(event.target.value)}
+          onChange={(event) => {
+            const duration = event.target.value;
+            if (duration === '') onRest('');
+            else if (/^-?\d+$/.test(duration)) onRest(String(clampRestSeconds(Number(duration))));
+          }}
           slotProps={{
             input: { endAdornment: <InputAdornment position="end">s</InputAdornment> },
             htmlInput: { inputMode: 'numeric', 'aria-label': `Rest in seconds for ${exercise.name}`, 'aria-describedby': durationError ? `${restId}-error` : undefined },

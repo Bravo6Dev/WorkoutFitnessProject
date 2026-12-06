@@ -5,7 +5,8 @@ import { listSessions } from '../../../api/sessions';
 import { EmptyState } from '../../../components/EmptyState';
 import { PageHeader } from '../../../components/PageHeader';
 import { formatKg, formatNumber } from '../../../utils/formatNumber';
-import { formatSessionDate, HistoryLoadState, useHistoryQuery } from '../../history';
+import { formatDate } from '../../../utils/dates';
+import { HistoryLoadState, useHistoryQuery } from '../../history';
 import { useRoutineList } from '../../routines';
 import type { WorkoutDraft } from '../workoutDraft';
 
@@ -15,11 +16,11 @@ export function WorkoutHome({ draft, onStart }: { draft: WorkoutDraft | null; on
     <Stack spacing={3}>
       <PageHeader title="Workout" />
       {draft && (
-        <Alert severity="info" action={<Button component={Link} to="/workout" color="inherit">Resume</Button>}>
+        <Alert severity="info" action={<Button component={Link} to="/workout" variant="contained">Resume workout</Button>}>
           Workout in progress: {draft.name || 'Workout'}
         </Alert>
       )}
-      <Button variant="contained" onClick={onStart} sx={{ alignSelf: 'flex-start' }}>Start empty workout</Button>
+      <Button variant={draft ? 'outlined' : 'contained'} onClick={onStart} sx={{ alignSelf: 'flex-start' }}>Start empty workout</Button>
       <Box sx={{ display: 'grid', gridTemplateColumns: { lg: 'repeat(2, minmax(0, 1fr))' }, gap: { xs: 3, lg: 4 } }}>
         <Stack component="section" spacing={1} aria-labelledby="your-routines">
           <Stack direction="row" alignItems="center" sx={{ minHeight: 44 }}>
@@ -70,7 +71,7 @@ function RecentWorkouts() {
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{session.name}</Typography>
                   <Typography component="time" dateTime={session.sessionDate} variant="body2" color="text.secondary">
-                    {formatSessionDate(session.sessionDate)}
+                    {formatDate(session.sessionDate)}
                   </Typography>
                 </Box>
                 <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'right', flexShrink: 0 }}>
