@@ -7,6 +7,124 @@ servers:
 security:
   - bearerAuth: []
 paths:
+  /auth/register:
+    post:
+      operationId: register
+      summary: Register an account and issue a bearer token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/AccountNameInput'
+                - type: object
+                  required: [phone, password, passwordConfirmation]
+                  properties:
+                    phone: { $ref: '#/components/schemas/Phone' }
+                    password: { $ref: '#/components/schemas/Password' }
+                    passwordConfirmation:
+                      $ref: '#/components/schemas/Password'
+                      description: Must exactly match password.
+      responses:
+        '201': { $ref: '#/components/responses/AuthenticatedAccount' }
+        '400': { $ref: '#/components/responses/InvalidJson' }
+        '409':
+          description: Phone number already registered. The field error uses `phone`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /auth/login:
+    post:
+      operationId: login
+      summary: Verify credentials and issue a bearer token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, password]
+              properties:
+                phone: { $ref: '#/components/schemas/Phone' }
+                password: { $ref: '#/components/schemas/Password' }
+      responses:
+        '200': { $ref: '#/components/responses/AuthenticatedAccount' }
+        '400': { $ref: '#/components/responses/InvalidJson' }
+        '401':
+          description: Phone number or password is incorrect.
+          headers:
+            WWW-Authenticate:
+              schema: { type: string, const: Bearer }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Revoke the current bearer token
+      responses:
+        '204': { description: Token revoked. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /account:
+    get:
+      operationId: getAccount
+      summary: Read the signed-in account
+      responses:
+        '200': { $ref: '#/components/responses/Account' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    patch:
+      operationId: updateAccountName
+      summary: Change the signed-in user's name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountNameInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Account' }
+        '400': { $ref: '#/components/responses/InvalidJson' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /account/password:
+    put:
+      operationId: changePassword
+      summary: Change the signed-in user's password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword, newPasswordConfirmation]
+              properties:
+                currentPassword: { $ref: '#/components/schemas/Password' }
+                newPassword:
+                  $ref: '#/components/schemas/Password'
+                  description: Must differ from currentPassword.
+                newPasswordConfirmation:
+                  $ref: '#/components/schemas/Password'
+                  description: Must exactly match newPassword.
+      responses:
+        '204': { description: Password changed. }
+        '400': { $ref: '#/components/responses/InvalidJson' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /muscle-groups:
     get:
       operationId: listMuscleGroups
@@ -151,7 +269,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Routine' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
+        '404': { $ref: '#/components/responses/RoutineNotFound' }
         '500': { $ref: '#/components/responses/ServerError' }
         '503': { $ref: '#/components/responses/Unavailable' }
     put:
@@ -163,7 +281,7 @@ paths:
         '200': { $ref: '#/components/responses/Routine' }
         '400': { $ref: '#/components/responses/InvalidJson' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
+        '404': { $ref: '#/components/responses/RoutineNotFound' }
         '422': { $ref: '#/components/responses/RoutineValidationError' }
         '500': { $ref: '#/components/responses/ServerError' }
         '503': { $ref: '#/components/responses/Unavailable' }
@@ -174,7 +292,7 @@ paths:
         '204':
           description: Routine, routine exercise entries, and target sets deleted. Library exercises and workout history are unchanged.
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
+        '404': { $ref: '#/components/responses/RoutineNotFound' }
         '500': { $ref: '#/components/responses/ServerError' }
         '503': { $ref: '#/components/responses/Unavailable' }
   /sessions:
@@ -338,6 +456,21 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/RoutineInput' }
   responses:
+    Account:
+      description: Signed-in account details.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Account' }
+    AuthenticatedAccount:
+      description: Bearer token and account details.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [token, user]
+            properties:
+              token: { type: string, pattern: '^[a-f0-9]{64}$' }
+              user: { $ref: '#/components/schemas/Account' }
     Session:
       description: Saved session with ordered exercises, sets, and volumes.
       content:
@@ -376,6 +509,11 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+    RoutineNotFound:
+      description: Routine not found or not owned by the caller.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ValidationError:
       description: Field validation failed. The error.fields object maps field names to messages.
       content:
@@ -409,6 +547,31 @@ components:
                 exercises.0.exerciseId: This exercise is not available.
                 exercises.1.sets.0.targetReps: Enter a whole number from 1 to 100.
   schemas:
+    Account:
+      type: object
+      required: [id, name, phone]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        phone: { $ref: '#/components/schemas/Phone' }
+    AccountNameInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          description: Must be 2 to 100 characters after trimming.
+    Phone:
+      type: string
+      minLength: 10
+      maxLength: 10
+      pattern: '^09[0-9]{8}$'
+    Password:
+      type: string
+      format: password
+      minLength: 8
+      maxLength: 64
+      description: Whitespace is not trimmed.
     Stats:
       type: object
       required: [range, totals, weekly, exercises]
@@ -532,7 +695,7 @@ components:
       required: [weight, reps]
       properties:
         weight: { type: number, minimum: 0, maximum: 1000, multipleOf: 0.01 }
-        reps: { type: integer, minimum: 1, maximum: 100 }
+        reps: { type: integer, minimum: 1, maximum: 100, description: Send a JSON integer without a fraction or exponent. }
     SessionSummary:
       type: object
       required: [id, name, sessionDate, notes, exerciseCount, setCount, repCount, volume]
