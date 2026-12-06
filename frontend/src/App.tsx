@@ -1,15 +1,15 @@
 import { Alert, Box, Button, Skeleton, Stack } from '@mui/material';
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { EmptyState } from './components/EmptyState';
-import { PageHeader } from './components/PageHeader';
 import { AppShell } from './components/shell/AppShell';
-import { mainDestinations } from './components/shell/destinations';
 import { AccountScreen } from './features/account';
 import { LoginScreen, RegisterScreen, useAuth } from './features/auth';
 import { HistoryScreen, SessionDetailScreen, SessionEditScreen } from './features/history';
 import { LibraryScreen } from './features/library';
 import { RoutineDetailScreen, RoutineEditorScreen, RoutineListScreen } from './features/routines';
 import { WorkoutScreen } from './features/workout';
+
+const StatsScreen = lazy(() => import('./features/stats').then(({ StatsScreen }) => ({ default: StatsScreen })));
 
 export function App() {
   const { user, checking, checkError, retry } = useAuth();
@@ -36,13 +36,12 @@ export function App() {
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginScreen />} />
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <RegisterScreen />} />
       <Route element={user ? <AppShell /> : <Navigate to="/login" replace />}>
-        {mainDestinations.filter(({ path }) => path !== '/routines' && path !== '/workout' && path !== '/history').map(({ path, title, message }) => (
-          <Route
-            key={path}
-            path={path}
-            element={path === '/library' ? <LibraryScreen /> : <><PageHeader title={title} /><EmptyState message={message} /></>}
-          />
-        ))}
+        <Route path="/library" element={<LibraryScreen />} />
+        <Route path="/stats" element={(
+          <Suspense fallback={<Skeleton variant="rectangular" height={260} role="status" aria-label="Loading stats page" />}>
+            <StatsScreen />
+          </Suspense>
+        )} />
         <Route path="/routines" element={<RoutineListScreen />} />
         <Route path="/routines/new" element={<RoutineEditorScreen />} />
         <Route path="/routines/:id" element={<RoutineDetailScreen />} />

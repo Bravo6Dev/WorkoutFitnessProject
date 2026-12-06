@@ -3,13 +3,15 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../../api/client';
 import { deleteSession, type Session } from '../../../api/sessions';
+import { getRecords, type PersonalRecord } from '../../../api/stats';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { PageHeader } from '../../../components/PageHeader';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
+import { PersonalBestMark } from '../../../components/session/PersonalBestMark';
 import { formatKg, formatNumber } from '../../../utils/formatNumber';
 import { HistoryLoadState } from '../components/HistoryLoadState';
 import { SessionExerciseTitle } from '../components/SessionExerciseTitle';
-import { useSession } from '../hooks/useHistoryQuery';
+import { useHistoryQuery, useSession } from '../hooks/useHistoryQuery';
 import { formatSessionDate } from '../utils/formatSessionDate';
 
 export function SessionDetailScreen() {
@@ -32,6 +34,8 @@ function SessionDetail({ id }: { id: string }) {
 function SessionResults({ session }: { session: Session }) {
   const navigate = useNavigate();
   const notify = useSnackbar();
+  const { data: records } = useHistoryQuery(getRecords, 'Could not load personal records.');
+  const recordsByExercise = new Map(records?.map((record) => [record.exercise.id, record]));
   const [confirm, setConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -76,7 +80,12 @@ function SessionResults({ session }: { session: Session }) {
               <TableBody>
                 {sets.map((set) => (
                   <TableRow key={set.id}>
-                    <TableCell component="th" scope="row">{set.position}</TableCell>
+                    <TableCell component="th" scope="row">
+                      <Stack direction="row" alignItems="center" gap={1}>
+                        {set.position}
+                        <SetPersonalBest set={set} record={recordsByExercise.get(exercise.id)} />
+                      </Stack>
+                    </TableCell>
                     <TableCell align="right">{formatNumber(set.weight)}</TableCell>
                     <TableCell align="right">{formatNumber(set.reps)}</TableCell>
                     <TableCell align="right">{formatKg(set.volume)}</TableCell>
@@ -98,4 +107,14 @@ function SessionResults({ session }: { session: Session }) {
       </ConfirmDialog>
     </>
   );
+}
+
+function SetPersonalBest({ set, record }: { set: Session['exercises'][number]['sets'][number]; record?: PersonalRecord }) {
+  if (!record) return null;
+  const metrics = [
+    set.weight === record.bestWeight.value && 'weight',
+    set.reps === record.bestReps.value && 'reps',
+    set.volume === record.bestVolume.value && 'set volume',
+  ].filter(Boolean);
+  return metrics.length ? <PersonalBestMark label={`Personal best: ${metrics.join(', ')}`} /> : null;
 }

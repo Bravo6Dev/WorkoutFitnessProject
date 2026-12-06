@@ -275,6 +275,52 @@ paths:
         '404': { $ref: '#/components/responses/SessionNotFound' }
         '500': { $ref: '#/components/responses/ServerError' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /stats:
+    get:
+      operationId: getStats
+      summary: Get statistics from the authenticated user's saved sets
+      description: >-
+        Filters by workout session date, inclusive of both bounds. Each omitted bound leaves
+        that side unfiltered. Weekly buckets start on Monday and include weeks with no activity.
+        For the weekly series, an omitted start uses the first matching session's week and an
+        omitted end uses the current week. Without a start or matching sessions the weekly
+        series is empty. Counts and volumes are zero when no saved sets match.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Period totals, weekly buckets, and per-exercise progress.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Stats' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422':
+          description: Invalid calendar date or an end date earlier than the start date. Field errors use `from` and `to`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /records:
+    get:
+      operationId: getRecords
+      summary: Get all-time personal records from the authenticated user's saved sets
+      description: >-
+        Includes every exercise ID with a saved set, even if the exercise was deleted.
+        Each record is measured on one set. Ties choose the earliest session date,
+        then the lowest session ID. No period filter applies.
+      responses:
+        '200':
+          description: All-time records by exercise, or an empty array if none exist.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PersonalRecord' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
 components:
   securitySchemes:
     bearerAuth:
@@ -363,6 +409,100 @@ components:
                 exercises.0.exerciseId: This exercise is not available.
                 exercises.1.sets.0.targetReps: Enter a whole number from 1 to 100.
   schemas:
+    Stats:
+      type: object
+      required: [range, totals, weekly, exercises]
+      properties:
+        range:
+          type: object
+          required: [from, to]
+          properties:
+            from: { type: [string, 'null'], format: date, description: Requested lower bound or null. }
+            to: { type: [string, 'null'], format: date, description: Requested upper bound or null. }
+        totals:
+          type: object
+          required: [sessions, sets, reps, volume]
+          properties:
+            sessions: { type: integer, minimum: 0 }
+            sets: { type: integer, minimum: 0 }
+            reps: { type: integer, minimum: 0 }
+            volume: { $ref: '#/components/schemas/TrainingVolume' }
+        weekly:
+          type: array
+          items:
+            type: object
+            required: [weekStart, sessions, volume]
+            properties:
+              weekStart: { type: string, format: date, description: Monday of the ISO week. }
+              sessions: { type: integer, minimum: 0 }
+              volume: { $ref: '#/components/schemas/TrainingVolume' }
+        exercises:
+          type: array
+          items:
+            type: object
+            required: [exercise, points]
+            properties:
+              exercise: { $ref: '#/components/schemas/ResultExercise' }
+              points:
+                type: array
+                description: One entry per session, sorted by session date and then session ID.
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/ResultSession'
+                    - type: object
+                      required: [maxWeight, volume]
+                      properties:
+                        maxWeight: { type: number, minimum: 0, multipleOf: 0.01, description: Kilograms. }
+                        volume: { $ref: '#/components/schemas/TrainingVolume' }
+    PersonalRecord:
+      type: object
+      required: [exercise, bestWeight, bestReps, bestVolume]
+      properties:
+        exercise: { $ref: '#/components/schemas/ResultExercise' }
+        bestWeight:
+          allOf:
+            - $ref: '#/components/schemas/ResultSession'
+            - type: object
+              required: [value, reps]
+              properties:
+                value: { type: number, minimum: 0, multipleOf: 0.01, description: Kilograms. }
+                reps: { type: integer, minimum: 1 }
+        bestReps:
+          allOf:
+            - $ref: '#/components/schemas/ResultSession'
+            - type: object
+              required: [value, weight]
+              properties:
+                value: { type: integer, minimum: 1 }
+                weight: { type: number, minimum: 0, multipleOf: 0.01, description: Kilograms. }
+        bestVolume:
+          allOf:
+            - $ref: '#/components/schemas/ResultSession'
+            - type: object
+              required: [value, weight, reps]
+              properties:
+                value: { $ref: '#/components/schemas/TrainingVolume' }
+                weight: { type: number, minimum: 0, multipleOf: 0.01, description: Kilograms. }
+                reps: { type: integer, minimum: 1 }
+    ResultExercise:
+      type: object
+      required: [id, name, muscleGroup, deleted]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        muscleGroup: { $ref: '#/components/schemas/MuscleGroup' }
+        deleted: { type: boolean }
+    ResultSession:
+      type: object
+      required: [sessionId, sessionDate]
+      properties:
+        sessionId: { $ref: '#/components/schemas/Id' }
+        sessionDate: { type: string, format: date }
+    TrainingVolume:
+      type: number
+      minimum: 0
+      multipleOf: 0.01
+      description: Sum of kilograms times repetitions over the contributing saved sets.
     SessionInput:
       type: object
       required: [name, sessionDate, exercises]

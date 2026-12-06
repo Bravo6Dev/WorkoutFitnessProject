@@ -14,6 +14,8 @@ use App\Routine\RoutineController;
 use App\Routine\RoutineService;
 use App\Session\SessionController;
 use App\Session\SessionService;
+use App\Stats\StatsController;
+use App\Stats\StatsService;
 
 require dirname(__DIR__) . '/src/bootstrap.php';
 
@@ -86,6 +88,13 @@ foreach ($sessionRoutes as [$method, $path, $action]) {
         $db = database();
         $controller = new SessionController(new SessionService($db), new TokenAuth($db));
         $controller->$action($request, ...array_values($params));
+    });
+}
+
+foreach (['/api/stats' => 'stats', '/api/records' => 'records'] as $path => $action) {
+    $router->add('GET', $path, static function (Request $request) use ($action): void {
+        $db = database();
+        (new StatsController(new StatsService($db), new TokenAuth($db)))->$action($request);
     });
 }
 

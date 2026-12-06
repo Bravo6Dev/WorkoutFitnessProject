@@ -77,13 +77,15 @@ final class Validator
         return (float) $value;
     }
 
-    public function date(mixed $value, string $field, string $today): ?string
+    public function date(mixed $value, string $field, ?string $today = null): ?string
     {
         if (!is_string($value) || !preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $value, $parts)
             || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
-            || $value > $today
+            || ($today !== null && $value > $today)
         ) {
-            $this->errors[$field] = 'Enter a valid date that is today or earlier.';
+            $this->errors[$field] = $today === null
+                ? 'Enter a valid date in YYYY-MM-DD format.'
+                : 'Enter a valid date that is today or earlier.';
             return null;
         }
 
