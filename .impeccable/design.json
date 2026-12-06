@@ -1,0 +1,554 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T00:00:00Z",
+  "title": "Design System: Workout Log & Fitness Tracker",
+  "extensions": {
+    "colorMeta": {
+      "track-blue": {
+        "role": "primary",
+        "displayName": "Berlin Track Blue",
+        "tonalRamp": [
+          "#0C1C40",
+          "#142F6B",
+          "#1C4296",
+          "#2455C1",
+          "#4B78DD",
+          "#87A5E8",
+          "#BFCFF3",
+          "#EAEFFB"
+        ]
+      },
+      "lane-yellow": {
+        "role": "secondary",
+        "displayName": "Lane Yellow",
+        "tonalRamp": [
+          "#4C3D00",
+          "#806600",
+          "#B28F00",
+          "#E6B800",
+          "#FFD429",
+          "#FFE270",
+          "#FFF0B2",
+          "#FFFAE5"
+        ]
+      },
+      "error-red": {
+        "role": "status",
+        "displayName": "Error Red",
+        "tonalRamp": [
+          "#3E0F13",
+          "#671920",
+          "#90232C",
+          "#B92C39",
+          "#D6525E",
+          "#E38C94",
+          "#F0C1C5",
+          "#FAEAEC"
+        ]
+      },
+      "success-green": {
+        "role": "status",
+        "displayName": "Success Green",
+        "tonalRamp": [
+          "#153722",
+          "#235C38",
+          "#31814F",
+          "#3FA665",
+          "#64C487",
+          "#98D8AF",
+          "#C8EAD4",
+          "#EDF8F1"
+        ]
+      },
+      "warning-amber": {
+        "role": "status",
+        "displayName": "Warning Amber",
+        "tonalRamp": [
+          "#462A06",
+          "#75460A",
+          "#A4620E",
+          "#D37D12",
+          "#EE9E3A",
+          "#F4BE7C",
+          "#F9DCB9",
+          "#FDF3E8"
+        ]
+      },
+      "ink-chest": {
+        "role": "tertiary",
+        "displayName": "Chest Ink",
+        "tonalRamp": [
+          "#361719",
+          "#59262A",
+          "#7D363B",
+          "#A1454C",
+          "#BF6970",
+          "#D49BA0",
+          "#E8C9CC",
+          "#F7EDEE"
+        ]
+      },
+      "ink-back": {
+        "role": "tertiary",
+        "displayName": "Back Ink",
+        "tonalRamp": [
+          "#13263A",
+          "#1F4061",
+          "#2B5A87",
+          "#3873AE",
+          "#5D95CB",
+          "#93B8DC",
+          "#C5D9EC",
+          "#ECF2F9"
+        ]
+      },
+      "ink-shoulders": {
+        "role": "tertiary",
+        "displayName": "Shoulders Ink",
+        "tonalRamp": [
+          "#231C31",
+          "#3B2E51",
+          "#534072",
+          "#6A5393",
+          "#8C76B2",
+          "#B2A4CB",
+          "#D6CEE3",
+          "#F1EFF6"
+        ]
+      },
+      "ink-biceps": {
+        "role": "tertiary",
+        "displayName": "Biceps Ink",
+        "tonalRamp": [
+          "#352618",
+          "#584027",
+          "#7C5A37",
+          "#9F7346",
+          "#BD956B",
+          "#D3B89C",
+          "#E8D9CA",
+          "#F7F2ED"
+        ]
+      },
+      "ink-triceps": {
+        "role": "tertiary",
+        "displayName": "Triceps Ink",
+        "tonalRamp": [
+          "#331A2B",
+          "#552B47",
+          "#763C64",
+          "#984D80",
+          "#B771A1",
+          "#CFA0C0",
+          "#E5CCDD",
+          "#F6EEF4"
+        ]
+      },
+      "ink-forearms": {
+        "role": "tertiary",
+        "displayName": "Forearms Ink",
+        "tonalRamp": [
+          "#20252C",
+          "#363D4A",
+          "#4B5667",
+          "#616E85",
+          "#8390A5",
+          "#ACB5C3",
+          "#D3D7DF",
+          "#F0F2F4"
+        ]
+      },
+      "ink-core": {
+        "role": "tertiary",
+        "displayName": "Core Ink",
+        "tonalRamp": [
+          "#1B3131",
+          "#2D5251",
+          "#3F7372",
+          "#519493",
+          "#75B3B2",
+          "#A3CCCB",
+          "#CEE4E3",
+          "#EFF6F6"
+        ]
+      },
+      "ink-quadriceps": {
+        "role": "tertiary",
+        "displayName": "Quadriceps Ink",
+        "tonalRamp": [
+          "#1C301F",
+          "#2F5134",
+          "#427149",
+          "#54915E",
+          "#78B081",
+          "#A5CAAB",
+          "#CFE3D2",
+          "#EFF6F0"
+        ]
+      },
+      "ink-hamstrings": {
+        "role": "tertiary",
+        "displayName": "Hamstrings Ink",
+        "tonalRamp": [
+          "#362116",
+          "#5B3725",
+          "#7F4D34",
+          "#A36342",
+          "#C18667",
+          "#D6AE99",
+          "#E9D4C9",
+          "#F8F1ED"
+        ]
+      },
+      "ink-glutes": {
+        "role": "tertiary",
+        "displayName": "Glutes Ink",
+        "tonalRamp": [
+          "#331A24",
+          "#552B3C",
+          "#763C54",
+          "#984D6C",
+          "#B7718D",
+          "#CFA0B3",
+          "#E5CCD6",
+          "#F6EEF1"
+        ]
+      },
+      "ink-calves": {
+        "role": "tertiary",
+        "displayName": "Calves Ink",
+        "tonalRamp": [
+          "#2C311C",
+          "#49512E",
+          "#667241",
+          "#839253",
+          "#A3B176",
+          "#C2CBA4",
+          "#DEE3CE",
+          "#F4F6EF"
+        ]
+      },
+      "ink-full-body": {
+        "role": "tertiary",
+        "displayName": "Full Body Ink",
+        "tonalRamp": [
+          "#182335",
+          "#283B58",
+          "#38537B",
+          "#486A9E",
+          "#6C8CBC",
+          "#9DB2D2",
+          "#CAD6E7",
+          "#EDF1F7"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Results Paper",
+        "tonalRamp": [
+          "#14171C",
+          "#49576D",
+          "#8E9BB0",
+          "#D8DEE8",
+          "#EDF0F5",
+          "#F7F8FA",
+          "#FFFFFF"
+        ]
+      },
+      "slate-50": {
+        "role": "neutral",
+        "displayName": "Cool Ground",
+        "tonalRamp": [
+          "#14171C",
+          "#49576D",
+          "#8E9BB0",
+          "#D8DEE8",
+          "#EDF0F5",
+          "#F7F8FA",
+          "#FFFFFF"
+        ]
+      },
+      "slate-100": {
+        "role": "neutral",
+        "displayName": "Pale Slate",
+        "tonalRamp": [
+          "#14171C",
+          "#49576D",
+          "#8E9BB0",
+          "#D8DEE8",
+          "#EDF0F5",
+          "#F7F8FA",
+          "#FFFFFF"
+        ]
+      },
+      "slate-200": {
+        "role": "neutral",
+        "displayName": "Hairline Slate",
+        "tonalRamp": [
+          "#14171C",
+          "#49576D",
+          "#8E9BB0",
+          "#D8DEE8",
+          "#EDF0F5",
+          "#F7F8FA",
+          "#FFFFFF"
+        ]
+      },
+      "slate-400": {
+        "role": "neutral",
+        "displayName": "Field Slate",
+        "tonalRamp": [
+          "#14171C",
+          "#49576D",
+          "#8E9BB0",
+          "#D8DEE8",
+          "#EDF0F5",
+          "#F7F8FA",
+          "#FFFFFF"
+        ]
+      },
+      "slate-600": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "tonalRamp": [
+          "#14171C",
+          "#49576D",
+          "#8E9BB0",
+          "#D8DEE8",
+          "#EDF0F5",
+          "#F7F8FA",
+          "#FFFFFF"
+        ]
+      },
+      "slate-900": {
+        "role": "neutral",
+        "displayName": "Results Ink",
+        "tonalRamp": [
+          "#14171C",
+          "#49576D",
+          "#8E9BB0",
+          "#D8DEE8",
+          "#EDF0F5",
+          "#F7F8FA",
+          "#FFFFFF"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "timing-board": {
+        "displayName": "Timing Board",
+        "purpose": "Rest-timer seconds only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page title in the page header, one per screen."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section heads and exercise names."
+      },
+      "title-small": {
+        "displayName": "Title Small",
+        "purpose": "Chart titles and product name."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text; row primary lines at 700."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Table cells and row meta lines."
+      },
+      "label-column-head": {
+        "displayName": "Column Head",
+        "purpose": "Uppercase table head cells and data labels."
+      },
+      "label-button": {
+        "displayName": "Button Label",
+        "purpose": "Sentence-case button labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "flat",
+        "value": "none",
+        "purpose": "All resting surfaces; MUI default shadows only on overlays (menus, dialogs, popovers, snackbars)."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid #1B3F8F; outline-offset: 3px",
+        "purpose": "Global :focus-visible; white with -3px offset on the blue rail and top bar."
+      }
+    ],
+    "motion": [
+      {
+        "name": "mui-standard",
+        "value": "250ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "MUI default control transitions; no custom motion."
+      },
+      {
+        "name": "charts-static",
+        "value": "skipAnimation",
+        "purpose": "Charts render without animation."
+      },
+      {
+        "name": "rest-done-haptic",
+        "value": "navigator.vibrate(150)",
+        "purpose": "Single vibration when rest ends, suppressed under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "600px"
+      },
+      {
+        "name": "md",
+        "value": "900px"
+      },
+      {
+        "name": "lg",
+        "value": "1200px"
+      }
+    ],
+    "layout": {
+      "railWidth": "224px",
+      "mobileNavHeight": "56px",
+      "contentMaxWidth": "1040px",
+      "detailMaxWidth": "760px",
+      "touchTarget": "44px"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Contained track-blue action; one per view region.",
+      "html": "<button class=\"ds-btn-primary\">Start workout</button>",
+      "css": ".ds-btn-primary{font-family:'Inter Tight Variable',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;font-weight:650;font-size:0.875rem;min-height:44px;border-radius:6px;cursor:pointer;transition:background-color 250ms cubic-bezier(0.4,0,0.2,1);background:#1B3F8F;color:#FFFFFF;border:none;padding:6px 16px;}.ds-btn-primary:hover{background:#142F6B;}.ds-btn-primary:focus-visible{outline:2px solid #1B3F8F;outline-offset:3px;}"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Secondary action with a track-blue outline.",
+      "html": "<button class=\"ds-btn-outlined\">Add exercises</button>",
+      "css": ".ds-btn-outlined{font-family:'Inter Tight Variable',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;font-weight:650;font-size:0.875rem;min-height:44px;border-radius:6px;cursor:pointer;transition:background-color 250ms cubic-bezier(0.4,0,0.2,1);background:transparent;color:#1B3F8F;border:1px solid rgba(27,63,143,0.5);padding:5px 15px;}.ds-btn-outlined:hover{background:rgba(27,63,143,0.04);border-color:#1B3F8F;}.ds-btn-outlined:focus-visible{outline:2px solid #1B3F8F;outline-offset:3px;}"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Row-level action (Start, View all, Add set).",
+      "html": "<button class=\"ds-btn-text\">View all</button>",
+      "css": ".ds-btn-text{font-family:'Inter Tight Variable',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;font-weight:650;font-size:0.875rem;min-height:44px;border-radius:6px;cursor:pointer;transition:background-color 250ms cubic-bezier(0.4,0,0.2,1);background:transparent;color:#1B3F8F;border:none;padding:6px 8px;}.ds-btn-text:hover{background:rgba(27,63,143,0.04);}.ds-btn-text:focus-visible{outline:2px solid #1B3F8F;outline-offset:3px;}"
+    },
+    {
+      "name": "Outlined Field",
+      "kind": "input",
+      "refersTo": "input-outlined",
+      "description": "Right-aligned numeric set input with slate-400 outline.",
+      "html": "<input class=\"ds-input\" inputmode=\"decimal\" value=\"82.5\" aria-label=\"Weight in kg\">",
+      "css": ".ds-input{font-family:'Inter Tight Variable',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;font-size:1rem;color:#14171C;background:#FFFFFF;border:1px solid #8E9BB0;border-radius:6px;min-height:44px;padding:0 12px;text-align:right;width:96px;box-sizing:border-box;}.ds-input:hover{border-color:#14171C;}.ds-input:focus{outline:none;border:2px solid #1B3F8F;padding:0 11px;}"
+    },
+    {
+      "name": "Desktop Rail",
+      "kind": "nav",
+      "refersTo": "nav-rail",
+      "description": "Sticky 224px track-blue rail with tinted current item.",
+      "html": "<nav class=\"ds-rail\"><p class=\"ds-rail-title\">Workout Log &amp; Fitness Tracker</p><a class=\"ds-rail-item\" href=\"#\">Workout</a><a class=\"ds-rail-item\" aria-current=\"page\" href=\"#\">Stats</a><a class=\"ds-rail-item\" href=\"#\">History</a></nav>",
+      "css": ".ds-rail{font-family:'Inter Tight Variable',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;background:#1B3F8F;color:#FFFFFF;width:224px;padding:24px 12px;display:flex;flex-direction:column;}.ds-rail-title{font-size:1.2rem;font-weight:700;line-height:1.3;margin:0 12px 20px;}.ds-rail-item{color:#FFFFFF;text-decoration:none;min-height:48px;display:flex;align-items:center;padding:0 16px;border-radius:6px;font-size:1rem;}.ds-rail-item:hover{background:rgba(255,255,255,0.1);}.ds-rail-item[aria-current=page]{background:rgba(255,255,255,0.17);font-weight:700;}.ds-rail-item:focus-visible{outline:2px solid #FFFFFF;outline-offset:-3px;}"
+    },
+    {
+      "name": "Muscle Tag",
+      "kind": "chip",
+      "refersTo": "muscle-tag",
+      "description": "Small outlined pill in its muscle group's ink.",
+      "html": "<span class=\"ds-tag\" style=\"color:#3C6743\">Quadriceps</span>",
+      "css": ".ds-tag{font-family:'Inter Tight Variable',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:16px;border:1px solid currentColor;font-size:0.8125rem;background:transparent;}"
+    },
+    {
+      "name": "Results Table",
+      "kind": "card",
+      "refersTo": "table-cell",
+      "description": "Paper table with uppercase column heads, hairline rules, right-aligned figures.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Set</th><th class=\"n\">kg</th><th class=\"n\">Reps</th></tr></thead><tbody><tr><td>1</td><td class=\"n\">125 <abbr class=\"ds-pb\" title=\"Personal best\">PB</abbr></td><td class=\"n\">5</td></tr><tr><td>2</td><td class=\"n\">120</td><td class=\"n\">6</td></tr></tbody></table>",
+      "css": ".ds-table{font-family:'Inter Tight Variable',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;border-collapse:collapse;background:#FFFFFF;width:100%;font-size:0.875rem;color:#14171C;}.ds-table th,.ds-table td{border-bottom:1px solid #D8DEE8;height:44px;padding:0 12px;text-align:left;}.ds-table th{color:#49576D;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.02em;}.ds-table .n{text-align:right;}.ds-pb{background:#F5C400;color:#14171C;padding:1px 4px;font-size:0.75rem;font-weight:700;font-variant-caps:all-small-caps;letter-spacing:0.02em;text-decoration:none;}"
+    },
+    {
+      "name": "Timing Board",
+      "kind": "custom",
+      "refersTo": "timing-board",
+      "description": "Sticky lane-yellow rest timer; inverts to ink at zero and holds until acknowledged.",
+      "html": "<aside class=\"ds-board\" aria-label=\"Rest timer\"><p class=\"ds-board-name\">Back Squat</p><p class=\"ds-board-time\" role=\"timer\">01:30</p><div class=\"ds-board-row\"><button>−15 s</button><button>+15 s</button><button class=\"ds-skip\">Skip</button></div></aside>",
+      "css": ".ds-board{font-family:'Inter Tight Variable',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;background:#F5C400;color:#14171C;border:1px solid #14171C;border-radius:6px;padding:16px;text-align:center;}.ds-board-name{margin:0;font-size:0.875rem;font-weight:700;}.ds-board-time{margin:8px 0;font-size:6rem;font-weight:750;line-height:1;}.ds-board-row{display:flex;gap:4px;}.ds-board-row button{flex:1;font-family:'Inter Tight Variable',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;font-weight:650;font-size:0.875rem;min-height:44px;border-radius:6px;cursor:pointer;transition:background-color 250ms cubic-bezier(0.4,0,0.2,1);background:transparent;color:inherit;border:1px solid currentColor;padding:5px 15px;}.ds-board-row .ds-skip{border-color:transparent;}.ds-board-row button:hover{background:rgba(20,23,28,0.06);}.ds-board-row button:focus-visible{outline:2px solid #1B3F8F;outline-offset:3px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Official Results Sheet",
+    "overview": "Every screen reads like an athletics results sheet pinned trackside: cool white paper, near-black ink, rows divided by hairline rules, and every figure set in tabular lining numerals so columns line up the way official results do. A deep track-blue rail (desktop) or top bar (phone) frames the sheet; lane-yellow appears only where the stadium would put it, on the rest-timer timing board and on PB marks.\n\nThe system is a disciplined restyle of MUI standard controls, not a custom widget kit. Density is working density: 44px touch rows, compact tables, white paper strips laid on a barely-cool grey ground with no cards floating in shadow. Colour carries meaning, never decoration: blue for the frame and primary actions, yellow for records and the clock, one ink per muscle group for small tags.\n\nThe build rejects the category default of a dark neon fitness dashboard with glowing rings: the ground is light, the charts are flat single-colour bars and lines, and nothing glows.",
+    "keyCharacteristics": [
+      "Cool white results paper on a slate-50 ground; one slate ramp is the only neutral scale.",
+      "Tabular lining figures globally (set on the root element).",
+      "Hairline 1px slate-200 rules separate rows, sections, and page headers.",
+      "Track-blue frame: desktop rail, mobile top bar, primary buttons, chart series, focus ring.",
+      "Lane-yellow reserved for the timing board and PB marks.",
+      "Flat throughout: no resting elevation anywhere in the shell or content."
+    ],
+    "rules": [
+      {
+        "name": "The Lane-Yellow Rule",
+        "body": "Lane yellow marks the clock and records only: the timing board and the PB mark. Never a button, highlight, chart series, or background accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Ramp Rule",
+        "body": "The slate ramp is the only neutral scale. Do not introduce warm greys, MUI grey, or ad-hoc hex neutrals.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tag-Only Ink Rule",
+        "body": "Muscle-group inks colour the small outlined tag and nothing larger: no filled chips, row tints, or chart series.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Everything Rule",
+        "body": "Lining tabular numerals apply to the whole document. Never switch a number to proportional figures; right-align numeric columns.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence-Case Action Rule",
+        "body": "Buttons and nav labels are sentence case. Uppercase belongs only to column heads and data labels, the results-sheet heading row.",
+        "section": "typography"
+      },
+      {
+        "name": "The 44px Floor Rule",
+        "body": "Every interactive target, table row, and input is at least 44px tall (nav rail items 48px, bottom-nav 56px).",
+        "section": "layout"
+      },
+      {
+        "name": "The Paper-Not-Cards Rule",
+        "body": "Content sits on paper strips divided by rules, not in floating shadowed cards. The auth frame is the only bordered card (outlined, 1px).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put every number in tabular lining figures and right-align numeric columns.",
+      "**Do** separate rows and sections with 1px slate-200 hairlines on paper, results-sheet style.",
+      "**Do** keep the frame track-blue: desktop rail, mobile top bar, primary buttons, chart series, focus ring.",
+      "**Do** reserve lane yellow for the timing board and PB marks.",
+      "**Do** colour muscle groups only through the small outlined tag in that group's ink.",
+      "**Do** keep every target at least 44px and give the focus ring 2px track blue at 3px offset.",
+      "**Do** use MUI standard controls with the theme overrides rather than custom widgets."
+    ],
+    "donts": [
+      "**Don't** use a dark neon dashboard look: no glowing rings, gradients, or dark grounds.",
+      "**Don't** add resting elevation or shadowed cards; shadows belong only to overlays.",
+      "**Don't** use lane yellow for buttons, highlights, or chart series.",
+      "**Don't** introduce neutrals outside the slate ramp or a second typeface.",
+      "**Don't** uppercase buttons or navigation; uppercase is for column heads and data labels only.",
+      "**Don't** fill chips or tint rows with muscle-group inks."
+    ]
+  }
+}
