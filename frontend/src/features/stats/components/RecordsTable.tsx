@@ -46,14 +46,14 @@ export function RecordsTable({ records }: { records: PersonalRecord[] }) {
       <Autocomplete options={options} loading={library.loading} value={selected} onChange={(_, next) => setSelected(next)}
         getOptionKey={(exercise) => exercise.id} isOptionEqualToValue={(option, value) => option.id === value.id}
         getOptionLabel={(exercise) => exercise.deleted ? `${exercise.name} (Deleted)` : exercise.name}
-        renderInput={(params) => <TextField {...params} label="Check an exercise" />} sx={{ maxWidth: 360 }} />
+        renderInput={(params) => <TextField {...params} label="Look up an exercise" helperText="See its personal records, or whether it has none yet." />} sx={{ maxWidth: 360 }} />
       {library.error && <Alert severity="error" action={<Button color="inherit" onClick={library.retry}>Retry</Button>}>{library.error.message}</Alert>}
       <Box role="status">
         {selected && !hasSelectedRecord && <Typography color="text.secondary">No results recorded for {selected.name} yet.</Typography>}
       </Box>
       {records.length === 0 ? <EmptyState message="No records yet — finish a workout to set your first PB." /> : (
-        <TableContainer sx={{ bgcolor: 'background.paper' }}>
-          <Table size="small" aria-label="All-time personal records">
+        <TableContainer tabIndex={0} aria-label="Personal records table, scrolls horizontally on small screens" sx={{ bgcolor: 'background.paper', overflowX: 'auto' }}>
+          <Table size="small" aria-label="All-time personal records" sx={{ minWidth: 640 }}>
             <TableHead>
               <TableRow>
                 <TableCell>Exercise</TableCell>
