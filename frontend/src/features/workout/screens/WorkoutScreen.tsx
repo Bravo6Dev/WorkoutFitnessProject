@@ -5,6 +5,7 @@ import { ApiError } from '../../../api/client';
 import { getRoutine } from '../../../api/routines';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { PageHeader } from '../../../components/PageHeader';
+import { pageWidth } from '../../../theme';
 import { useAuth } from '../../auth';
 import { WorkoutEditor } from '../components/WorkoutEditor';
 import { WorkoutHome } from '../components/WorkoutHome';
@@ -78,7 +79,7 @@ function WorkoutRoute({ storageKey, routineId }: { storageKey: string; routineId
   const home = pathname === '/' || !draft;
   const confirmStart = confirmEmpty || (!!routineId && !allowRoutine && !!draft);
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} sx={{ maxWidth: home && !routineId ? undefined : pageWidth.detail }}>
       {storageError && <Alert severity="warning">Browser storage is unavailable. Workout changes may not survive a refresh.</Alert>}
       {routineId && allowRoutine && !routineReady ? (
         <Stack spacing={2}>

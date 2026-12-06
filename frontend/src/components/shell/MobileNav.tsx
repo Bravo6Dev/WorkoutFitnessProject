@@ -1,5 +1,6 @@
 import { BottomNavigation, BottomNavigationAction, Paper } from '@mui/material';
 import { Link, useLocation } from 'react-router-dom';
+import { mobileNavHeight } from '../../theme';
 import { mainDestinations } from './destinations';
 
 export function MobileNav() {
@@ -22,7 +23,7 @@ export function MobileNav() {
         pb: 'env(safe-area-inset-bottom)',
       }}
     >
-      <BottomNavigation showLabels value={pathname}>
+      <BottomNavigation showLabels value={pathname} sx={{ height: mobileNavHeight }}>
         {mainDestinations.map(({ path, title, icon: Icon }) => (
           <BottomNavigationAction
             key={path}

@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Skeleton, Stack } from '@mui/material';
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/shell/AppShell';
 import { AccountScreen } from './features/account';
 import { LoginScreen, RegisterScreen, useAuth } from './features/auth';
@@ -8,6 +8,7 @@ import { HistoryScreen, SessionDetailScreen, SessionEditScreen } from './feature
 import { LibraryScreen } from './features/library';
 import { RoutineDetailScreen, RoutineEditorScreen, RoutineListScreen } from './features/routines';
 import { WorkoutScreen } from './features/workout';
+import { pageWidth } from './theme';
 
 const StatsScreen = lazy(() => import('./features/stats').then(({ StatsScreen }) => ({ default: StatsScreen })));
 
@@ -43,14 +44,17 @@ export function App() {
           </Suspense>
         )} />
         <Route path="/routines" element={<RoutineListScreen />} />
-        <Route path="/routines/new" element={<RoutineEditorScreen />} />
-        <Route path="/routines/:id" element={<RoutineDetailScreen />} />
-        <Route path="/routines/:id/edit" element={<RoutineEditorScreen />} />
+        <Route element={<Box sx={{ maxWidth: pageWidth.detail }}><Outlet /></Box>}>
+          <Route path="/routines/new" element={<RoutineEditorScreen />} />
+          <Route path="/routines/:id" element={<RoutineDetailScreen />} />
+          <Route path="/routines/:id/edit" element={<RoutineEditorScreen />} />
+          <Route path="/history/:id" element={<SessionDetailScreen />} />
+          <Route path="/history/:id/edit" element={<SessionEditScreen />} />
+        </Route>
         <Route path="/" element={<WorkoutScreen />} />
         <Route path="/workout" element={<WorkoutScreen />} />
         <Route path="/history" element={<HistoryScreen />} />
-        <Route path="/history/:id" element={<SessionDetailScreen />} />
-        <Route path="/history/:id/edit" element={<SessionEditScreen />} />
+
         <Route path="/account" element={<AccountScreen />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

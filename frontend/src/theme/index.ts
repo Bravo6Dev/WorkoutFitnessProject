@@ -13,6 +13,10 @@ const trackBlue = '#1B3F8F';
 const paper = '#FFFFFF';
 
 export const laneYellow = '#F5C400';
+export const pageWidth = { detail: 760, wide: 1040 };
+export const mobileNavHeight = 56;
+export const mobileNavClearance = `calc(${mobileNavHeight + 1}px + env(safe-area-inset-bottom))`;
+export const touchTarget = 44;
 export const muscleGroupInk = {
   Chest: '#873A40',
   Back: '#295580',

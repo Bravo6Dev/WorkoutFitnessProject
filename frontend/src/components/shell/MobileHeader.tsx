@@ -5,7 +5,6 @@ import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
 import PersonOutline from '@mui/icons-material/PersonOutline';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../features/auth';
-import { productName } from '../../product';
 
 export function MobileHeader() {
   const { signOut, signingOut } = useAuth();
@@ -15,7 +14,7 @@ export function MobileHeader() {
   return (
     <AppBar position="sticky" elevation={0} sx={{ display: { md: 'none' } }}>
       <Toolbar sx={{ justifyContent: 'space-between', gap: 1 }}>
-        <Typography component="p" variant="h3" sx={{ fontSize: '1rem' }}>{productName}</Typography>
+        <Typography component="p" variant="h3" sx={{ fontSize: '1rem' }}>Workout Log</Typography>
         <IconButton
           id="account-menu-toggle"
           color="inherit"

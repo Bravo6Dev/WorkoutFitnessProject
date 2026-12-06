@@ -60,8 +60,8 @@ export function SessionExerciseEditor({ exercise, index, count, fields, disabled
           <TableHead>
             <TableRow>
               <TableCell sx={{ width: { xs: 34, sm: 56 } }}>Set</TableCell>
-              <TableCell>kg *</TableCell>
-              <TableCell>Reps *</TableCell>
+              <TableCell align="right">kg *</TableCell>
+              <TableCell align="right">Reps *</TableCell>
               <TableCell align="right" sx={{ width: { xs: 140, sm: 156 } }}>Actions</TableCell>
             </TableRow>
           </TableHead>

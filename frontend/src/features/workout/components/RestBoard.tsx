@@ -1,6 +1,6 @@
 import { Alert, Button, Paper, Stack, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
-import { laneYellow } from '../../../theme';
+import { laneYellow, mobileNavClearance } from '../../../theme';
 import type { RestTimer } from '../workoutDraft';
 
 function remaining(endAt: number) {
@@ -41,7 +41,7 @@ export function RestBoard({ timer, disabled, onAdjust, onStop }: {
   const time = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
   return (
     <Paper component="aside" aria-label="Rest timer" elevation={0} sx={{
-      position: 'sticky', bottom: { xs: 'calc(57px + env(safe-area-inset-bottom))', md: 0 }, zIndex: 2,
+      position: 'sticky', bottom: { xs: mobileNavClearance, md: 0 }, zIndex: 2,
       bgcolor: laneYellow, color: 'text.primary', border: 1, borderColor: 'text.primary', p: { xs: 1.5, sm: 2 },
       '@media (prefers-reduced-motion: reduce)': { '& .MuiButton-root': { transition: 'none' } },
     }}>
@@ -54,13 +54,13 @@ export function RestBoard({ timer, disabled, onAdjust, onStop }: {
         </Stack>
         {seconds > 0 ? (
           <Stack direction="row" spacing={0.5}>
-            <Button color="inherit" variant="outlined" disableRipple disabled={disabled} onClick={() => onAdjust(-15)}>âˆ’15 s</Button>
+            <Button color="inherit" variant="outlined" disableRipple disabled={disabled} onClick={() => onAdjust(-15)}>−15 s</Button>
             <Button color="inherit" variant="outlined" disableRipple disabled={disabled} onClick={() => onAdjust(15)}>+15 s</Button>
             <Button color="inherit" disableRipple disabled={disabled} onClick={onStop}>Skip</Button>
           </Stack>
         ) : <Button color="inherit" variant="outlined" disableRipple disabled={disabled} onClick={onStop}>Got it</Button>}
       </Stack>
-      {seconds === 0 && <Alert severity="info" sx={{ mt: 1 }}><strong>Rest done.</strong> Rest is over â€” next set</Alert>}
+      {seconds === 0 && <Alert severity="info" sx={{ mt: 1 }}><strong>Rest done.</strong> Rest is over — next set</Alert>}
     </Paper>
   );
 }
