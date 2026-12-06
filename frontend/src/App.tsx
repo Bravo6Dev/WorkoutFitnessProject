@@ -8,6 +8,7 @@ import { AccountScreen } from './features/account';
 import { LoginScreen, RegisterScreen, useAuth } from './features/auth';
 import { LibraryScreen } from './features/library';
 import { RoutineDetailScreen, RoutineEditorScreen, RoutineListScreen } from './features/routines';
+import { SessionDetailScreen, WorkoutScreen } from './features/workout';
 
 export function App() {
   const { user, checking, checkError, retry } = useAuth();
@@ -34,7 +35,7 @@ export function App() {
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginScreen />} />
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <RegisterScreen />} />
       <Route element={user ? <AppShell /> : <Navigate to="/login" replace />}>
-        {mainDestinations.filter(({ path }) => path !== '/routines').map(({ path, title, message }) => (
+        {mainDestinations.filter(({ path }) => path !== '/routines' && path !== '/workout').map(({ path, title, message }) => (
           <Route
             key={path}
             path={path}
@@ -45,7 +46,9 @@ export function App() {
         <Route path="/routines/new" element={<RoutineEditorScreen />} />
         <Route path="/routines/:id" element={<RoutineDetailScreen />} />
         <Route path="/routines/:id/edit" element={<RoutineEditorScreen />} />
-        <Route path="/workout" element={<><PageHeader title="Workout" /><EmptyState message={mainDestinations[0].message} /></>} />
+        <Route path="/" element={<WorkoutScreen />} />
+        <Route path="/workout" element={<WorkoutScreen />} />
+        <Route path="/history/:id" element={<SessionDetailScreen />} />
         <Route path="/account" element={<AccountScreen />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

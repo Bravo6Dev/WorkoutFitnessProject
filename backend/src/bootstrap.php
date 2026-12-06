@@ -14,6 +14,7 @@ spl_autoload_register(static function (string $class): void {
 
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
+date_default_timezone_set(getenv('APP_TIMEZONE') ?: 'Asia/Damascus');
 
 set_exception_handler(static function (Throwable $error): void {
     if (PHP_SAPI === 'cli') {

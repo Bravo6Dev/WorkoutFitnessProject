@@ -6,13 +6,14 @@ interface Props {
   title: string;
   description: string;
   confirmLabel: string;
+  cancelLabel?: string;
   pending?: boolean;
   children?: ReactNode;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
-export function ConfirmDialog({ open, title, description, confirmLabel, pending, children, onCancel, onConfirm }: Props) {
+export function ConfirmDialog({ open, title, description, confirmLabel, cancelLabel = 'Cancel', pending, children, onCancel, onConfirm }: Props) {
   const id = useId();
 
   return (
@@ -23,7 +24,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel, pending,
         {children}
       </DialogContent>
       <DialogActions>
-        <Button autoFocus disabled={pending} onClick={onCancel}>Cancel</Button>
+        <Button autoFocus disabled={pending} onClick={onCancel}>{cancelLabel}</Button>
         <Button color="error" variant="contained" loading={pending} onClick={onConfirm}>{confirmLabel}</Button>
       </DialogActions>
     </Dialog>

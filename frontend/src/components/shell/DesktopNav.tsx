@@ -1,10 +1,11 @@
 import { Box, List, ListItemButton, ListItemIcon, ListItemText, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { NavLink } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { productName } from '../../product';
 import { accountDestination, mainDestinations } from './destinations';
 
 export function DesktopNav() {
+  const pathname = useLocation().pathname.replace(/\/$/, '') || '/workout';
   return (
     <Box
       component="nav"
@@ -26,9 +27,9 @@ export function DesktopNav() {
         {[...mainDestinations, accountDestination].map(({ path, title, icon: Icon }) => (
           <ListItemButton
             key={path}
-            component={NavLink}
+            component={Link}
             to={path}
-            end
+            aria-current={path === pathname ? 'page' : undefined}
             sx={(theme) => {
               const foreground = theme.palette.primary.contrastText;
               return {

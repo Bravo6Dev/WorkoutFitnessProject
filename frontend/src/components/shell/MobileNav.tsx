@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { mainDestinations } from './destinations';
 
 export function MobileNav() {
-  const pathname = useLocation().pathname.replace(/\/$/, '') || '/';
+  const pathname = useLocation().pathname.replace(/\/$/, '') || '/workout';
 
   return (
     <Paper

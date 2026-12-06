@@ -6,7 +6,7 @@ import BarChartOutlined from '@mui/icons-material/BarChartOutlined';
 import PersonOutline from '@mui/icons-material/PersonOutline';
 
 export const mainDestinations = [
-  { path: '/', title: 'Workout', icon: FitnessCenterOutlined, message: 'Workout logging is being prepared.' },
+  { path: '/workout', title: 'Workout', icon: FitnessCenterOutlined, message: '' },
   { path: '/library', title: 'Library', icon: MenuBookOutlined, message: 'The exercise library is being prepared.' },
   { path: '/routines', title: 'Routines', icon: ListAltOutlined, message: 'Routine planning is being prepared.' },
   { path: '/history', title: 'History', icon: HistoryOutlined, message: 'Workout history is being prepared.' },

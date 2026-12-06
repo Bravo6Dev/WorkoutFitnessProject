@@ -12,6 +12,8 @@ use App\Http\Request;
 use App\Http\Router;
 use App\Routine\RoutineController;
 use App\Routine\RoutineService;
+use App\Session\SessionController;
+use App\Session\SessionService;
 
 require dirname(__DIR__) . '/src/bootstrap.php';
 
@@ -70,5 +72,15 @@ foreach ($routineRoutes as [$method, $path, $action]) {
         $controller->$action($request, ...array_values($params));
     });
 }
+
+$router->add('POST', '/api/sessions', static function (Request $request): void {
+    $db = database();
+    (new SessionController(new SessionService($db), new TokenAuth($db)))->create($request);
+});
+
+$router->add('GET', '/api/sessions/{id}', static function (Request $request, array $params): void {
+    $db = database();
+    (new SessionController(new SessionService($db), new TokenAuth($db)))->show($request, $params['id']);
+});
 
 $router->dispatch(Request::fromGlobals());

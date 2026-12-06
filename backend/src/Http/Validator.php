@@ -95,10 +95,12 @@ final class Validator
         $this->errors[$field] = $message;
     }
 
-    public function throwIfInvalid(): void
+    public function throwIfInvalid(?string $message = null): void
     {
         if ($this->errors !== []) {
-            throw ApiException::validation($this->errors);
+            throw $message === null
+                ? ApiException::validation($this->errors)
+                : new ApiException(422, 'validation_error', $message, $this->errors);
         }
     }
 }
