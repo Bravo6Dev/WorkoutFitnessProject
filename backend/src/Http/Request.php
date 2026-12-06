@@ -12,6 +12,7 @@ final class Request
         public readonly string $method,
         public readonly string $path,
         public readonly string $authorization,
+        private readonly array $query = [],
     ) {
     }
 
@@ -21,7 +22,13 @@ final class Request
             $_SERVER['REQUEST_METHOD'],
             explode('?', $_SERVER['REQUEST_URI'], 2)[0],
             $_SERVER['HTTP_AUTHORIZATION'] ?? '',
+            $_GET,
         );
+    }
+
+    public function query(string $key): mixed
+    {
+        return $this->query[$key] ?? null;
     }
 
     public function json(): array

@@ -13,6 +13,7 @@ final class ApiException extends RuntimeException
         public readonly string $errorCode,
         string $message,
         public readonly array $fields = [],
+        public readonly array $details = [],
     ) {
         parent::__construct($message);
     }

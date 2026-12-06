@@ -8,10 +8,21 @@ final class Validator
 {
     private array $errors = [];
 
-    public function string(mixed $value, string $field, int $min, int $max, bool $trim = true): ?string
+    public function string(
+        mixed $value,
+        string $field,
+        int $min,
+        int $max,
+        bool $trim = true,
+        bool $optional = false,
+    ): ?string
     {
         if (is_string($value) && $trim) {
             $value = preg_replace('/^[\p{Z}\x{0009}-\x{000D}\x{0085}\x{FEFF}]+|[\p{Z}\x{0009}-\x{000D}\x{0085}\x{FEFF}]+\z/u', '', $value);
+        }
+
+        if ($optional && ($value === null || $value === '')) {
+            return null;
         }
 
         if (!$this->required($value, $field)) {

@@ -1,0 +1,250 @@
+openapi: 3.1.0
+info:
+  title: Workout Log & Fitness Tracker API
+  version: 1.0.0
+servers:
+  - url: /api
+security:
+  - bearerAuth: []
+paths:
+  /muscle-groups:
+    get:
+      operationId: listMuscleGroups
+      summary: List predefined muscle groups
+      responses:
+        '200':
+          description: Predefined muscle groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MuscleGroup' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /exercises:
+    get:
+      operationId: listExercises
+      summary: List active exercises in the caller's library
+      description: Returns system and active personal exercises sorted by name.
+      parameters:
+        - name: search
+          in: query
+          description: Case-insensitive literal substring of the exercise name. Omit or leave empty to list all names.
+          schema: { type: string }
+        - name: muscleGroupId
+          in: query
+          description: Omit or leave empty to include all muscle groups.
+          allowEmptyValue: true
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Matching exercises
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Exercise' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      operationId: createExercise
+      summary: Add a personal exercise
+      requestBody: { $ref: '#/components/requestBodies/ExerciseInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Exercise' }
+        '400': { $ref: '#/components/responses/InvalidJson' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /exercises/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    get:
+      operationId: getExercise
+      summary: Get a system or personal exercise
+      description: Includes soft-deleted personal exercises for workout history.
+      responses:
+        '200':
+          description: Exercise with deletion status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    put:
+      operationId: updateExercise
+      summary: Update an active personal exercise
+      requestBody: { $ref: '#/components/requestBodies/ExerciseInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Exercise' }
+        '400': { $ref: '#/components/responses/InvalidJson' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/SystemExercise' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    delete:
+      operationId: deleteExercise
+      summary: Remove an active personal exercise from the library
+      description: Deletes an unused exercise permanently or hides it if workout sessions reference it.
+      responses:
+        '200':
+          description: Deletion mode
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseDeletion' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/SystemExercise' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The exercise must first be removed from the routines named in error.details.routines.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoutineConflict' }
+        '500': { $ref: '#/components/responses/ServerError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  requestBodies:
+    ExerciseInput:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ExerciseInput' }
+  responses:
+    Exercise:
+      description: Saved exercise
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Exercise' }
+    InvalidJson:
+      description: The request body must be a valid JSON object.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: A valid bearer token is required.
+      headers:
+        WWW-Authenticate:
+          schema: { type: string, const: Bearer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    SystemExercise:
+      description: System exercises cannot be modified.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Exercise not found or unavailable for the requested operation.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: Field validation failed. The error.fields object maps field names to messages.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ServerError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unavailable:
+      description: Service temporarily unavailable
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Id:
+      type: integer
+      minimum: 1
+      maximum: 2147483647
+    MuscleGroup:
+      type: object
+      required: [id, name]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+    Exercise:
+      type: object
+      required: [id, name, description, muscleGroup, isSystem, isOwn]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string, minLength: 2, maxLength: 100 }
+        description: { type: [string, 'null'], maxLength: 500 }
+        muscleGroup: { $ref: '#/components/schemas/MuscleGroup' }
+        isSystem: { type: boolean }
+        isOwn: { type: boolean }
+    ExerciseDetail:
+      allOf:
+        - $ref: '#/components/schemas/Exercise'
+        - type: object
+          required: [deleted]
+          properties:
+            deleted: { type: boolean }
+    ExerciseInput:
+      type: object
+      required: [name, muscleGroupId]
+      properties:
+        name:
+          type: string
+          description: After trimming, the name must be 2 to 100 characters and unique case-insensitively among system and active personal exercises.
+          examples: [Incline Dumbbell Press]
+        muscleGroupId: { $ref: '#/components/schemas/Id' }
+        description:
+          type: [string, 'null']
+          description: Optional. After trimming, the maximum length is 500 characters. Empty descriptions are stored as null.
+    ExerciseDeletion:
+      type: object
+      required: [mode]
+      properties:
+        mode:
+          type: string
+          enum: [hard, soft]
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, fields]
+          properties:
+            code:
+              type: string
+              enum: [validation_error, unauthorized, forbidden, not_found, conflict, server_error]
+            message: { type: string }
+            fields:
+              type: object
+              additionalProperties: { type: string }
+    RoutineConflict:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          properties:
+            error:
+              type: object
+              required: [details]
+              properties:
+                code: { const: conflict }
+                details:
+                  type: object
+                  required: [routines]
+                  properties:
+                    routines:
+                      type: array
+                      minItems: 1
+                      items: { type: string }

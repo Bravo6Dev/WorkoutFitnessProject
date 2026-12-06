@@ -6,6 +6,7 @@ import { AppShell } from './components/shell/AppShell';
 import { mainDestinations } from './components/shell/destinations';
 import { AccountScreen } from './features/account';
 import { LoginScreen, RegisterScreen, useAuth } from './features/auth';
+import { LibraryScreen } from './features/library';
 
 export function App() {
   const { user, checking, checkError, retry } = useAuth();
@@ -36,7 +37,7 @@ export function App() {
           <Route
             key={path}
             path={path}
-            element={<><PageHeader title={title} /><EmptyState message={message} /></>}
+            element={path === '/library' ? <LibraryScreen /> : <><PageHeader title={title} /><EmptyState message={message} /></>}
           />
         ))}
         <Route path="/account" element={<AccountScreen />} />

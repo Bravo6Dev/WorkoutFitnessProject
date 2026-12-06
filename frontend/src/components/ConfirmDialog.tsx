@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
 
 interface Props {
@@ -7,11 +7,12 @@ interface Props {
   description: string;
   confirmLabel: string;
   pending?: boolean;
+  children?: ReactNode;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
-export function ConfirmDialog({ open, title, description, confirmLabel, pending, onCancel, onConfirm }: Props) {
+export function ConfirmDialog({ open, title, description, confirmLabel, pending, children, onCancel, onConfirm }: Props) {
   const id = useId();
 
   return (
@@ -19,6 +20,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel, pending,
       <DialogTitle id={`${id}-title`}>{title}</DialogTitle>
       <DialogContent>
         <DialogContentText id={`${id}-description`}>{description}</DialogContentText>
+        {children}
       </DialogContent>
       <DialogActions>
         <Button autoFocus disabled={pending} onClick={onCancel}>Cancel</Button>

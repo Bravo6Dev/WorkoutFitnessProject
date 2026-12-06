@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Account\AccountController;
 use App\Account\AccountService;
 use App\Auth\TokenAuth;
+use App\Exercise\ExerciseController;
+use App\Exercise\ExerciseService;
 use App\Exercise\MuscleGroupController;
 use App\Http\Request;
 use App\Http\Router;
@@ -34,5 +36,21 @@ $router->add('GET', '/api/muscle-groups', static function (Request $request): vo
     $db = database();
     (new MuscleGroupController($db, new TokenAuth($db)))->index($request);
 });
+
+$exerciseRoutes = [
+    ['GET', '/api/exercises', 'index'],
+    ['POST', '/api/exercises', 'create'],
+    ['GET', '/api/exercises/{id}', 'show'],
+    ['PUT', '/api/exercises/{id}', 'update'],
+    ['DELETE', '/api/exercises/{id}', 'delete'],
+];
+
+foreach ($exerciseRoutes as [$method, $path, $action]) {
+    $router->add($method, $path, static function (Request $request, array $params) use ($action): void {
+        $db = database();
+        $controller = new ExerciseController(new ExerciseService($db), new TokenAuth($db));
+        $controller->$action($request, ...array_values($params));
+    });
+}
 
 $router->dispatch(Request::fromGlobals());
