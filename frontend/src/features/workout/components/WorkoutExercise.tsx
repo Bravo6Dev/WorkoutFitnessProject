@@ -1,8 +1,10 @@
 import Close from '@mui/icons-material/Close';
 import { Alert, Box, Button, Checkbox, IconButton, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import type { FieldErrors } from '../../../api/client';
+import { SetFields } from '../../../components/session/SetFields';
+import { maxEntries } from '../../../utils/sessionInput';
 import { MuscleGroupTag } from '../../library';
-import { maxEntries, restError, type WorkingExercise, type WorkingSet } from '../workoutDraft';
+import { restError, type WorkingExercise, type WorkingSet } from '../workoutDraft';
 
 const touch = { width: 44, height: 44 };
 
@@ -45,14 +47,8 @@ export function WorkoutExercise({ exercise, disabled, fields, onRest, onSet, onD
               return <TableRow key={set.id}>
                 <TableCell component="th" scope="row">{index + 1}</TableCell>
                 <TableCell sx={{ color: 'text.secondary' }}>{set.target ? `${set.target.weight} kg Ã— ${set.target.reps}` : 'â€”'}</TableCell>
-                {(['weight', 'reps'] as const).map((field) => (
-                  <TableCell key={field} sx={{ width: { xs: '23%', sm: '20%' }, verticalAlign: 'top' }}>
-                    <TextField size="small" fullWidth disabled={disabled} value={set[field]} error={!!fields[`${setPath}.${field}`]}
-                      helperText={fields[`${setPath}.${field}`]} onChange={(event) => onSet(set.id, field, event.target.value)}
-                      slotProps={{ htmlInput: { inputMode: field === 'weight' ? 'decimal' : 'numeric', 'aria-label': `${exercise.name} set ${index + 1} ${field === 'weight' ? 'weight in kg' : 'reps'}` } }}
-                      sx={{ '& input': { minHeight: 27, px: { xs: 0.75, sm: 1.5 } }, '& .MuiFormHelperText-root': { mx: 0 } }} />
-                  </TableCell>
-                ))}
+                <SetFields set={set} label={`${exercise.name} set ${index + 1}`} path={setPath} fields={fields} disabled={disabled}
+                  onChange={(field, value) => onSet(set.id, field, value)} />
                 <TableCell align="center"><Checkbox checked={set.done} disabled={disabled} sx={touch} onChange={() => onDone(set)}
                   slotProps={{ input: { 'aria-label': `${exercise.name} set ${index + 1} done` } }} /></TableCell>
                 <TableCell align="center"><IconButton sx={touch} disabled={disabled} aria-label={`Remove ${exercise.name} set ${index + 1}`} onClick={() => onRemoveSet(set.id)}><Close fontSize="small" /></IconButton></TableCell>

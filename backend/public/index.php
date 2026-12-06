@@ -73,14 +73,20 @@ foreach ($routineRoutes as [$method, $path, $action]) {
     });
 }
 
-$router->add('POST', '/api/sessions', static function (Request $request): void {
-    $db = database();
-    (new SessionController(new SessionService($db), new TokenAuth($db)))->create($request);
-});
+$sessionRoutes = [
+    ['GET', '/api/sessions', 'index'],
+    ['POST', '/api/sessions', 'create'],
+    ['GET', '/api/sessions/{id}', 'show'],
+    ['PUT', '/api/sessions/{id}', 'update'],
+    ['DELETE', '/api/sessions/{id}', 'delete'],
+];
 
-$router->add('GET', '/api/sessions/{id}', static function (Request $request, array $params): void {
-    $db = database();
-    (new SessionController(new SessionService($db), new TokenAuth($db)))->show($request, $params['id']);
-});
+foreach ($sessionRoutes as [$method, $path, $action]) {
+    $router->add($method, $path, static function (Request $request, array $params) use ($action): void {
+        $db = database();
+        $controller = new SessionController(new SessionService($db), new TokenAuth($db));
+        $controller->$action($request, ...array_values($params));
+    });
+}
 
 $router->dispatch(Request::fromGlobals());

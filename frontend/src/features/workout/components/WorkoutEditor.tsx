@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Button, Stack, TextField, Typography } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { ApiError, type FieldErrors } from '../../../api/client';
 import { saveSession } from '../../../api/sessions';
@@ -7,8 +7,10 @@ import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { EmptyState } from '../../../components/EmptyState';
 import { PageHeader } from '../../../components/PageHeader';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
-import { ExercisePicker, type Exercise } from '../../library';
-import { localToday, maxEntries, nextSet, noCompletedSets, prepareSession, remapSessionErrors, restError, setErrors, textLength, type WorkingExercise, type WorkingSet, type WorkoutDraft } from '../workoutDraft';
+import { SessionExercisePicker } from '../../../components/session/SessionExercisePicker';
+import { localToday, maxEntries, remapSessionErrors, setErrors, textLength } from '../../../utils/sessionInput';
+import type { Exercise } from '../../library';
+import { nextSet, noCompletedSets, prepareSession, restError, type WorkingExercise, type WorkingSet, type WorkoutDraft } from '../workoutDraft';
 import { RestBoard } from './RestBoard';
 import { WorkoutExercise } from './WorkoutExercise';
 
@@ -174,21 +176,8 @@ export function WorkoutEditor({ draft, onChange, onSaved }: {
             }
           }} />
       )}
-      <Dialog open={selection !== null} onClose={() => setSelection(null)} fullWidth maxWidth="sm" aria-labelledby="workout-exercise-picker">
-        <DialogTitle id="workout-exercise-picker">Add exercises</DialogTitle>
-        {selection && <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{selection.length} of {remainingSlots} available slots selected</Typography>
-          <ExercisePicker selectedIds={selection.map(({ id }) => id)} excludedIds={draft.exercises.map(({ id }) => id)} onToggle={(exercise) => {
-            if (selection.some(({ id }) => id === exercise.id)) setSelection(selection.filter(({ id }) => id !== exercise.id));
-            else if (selection.length < remainingSlots) setSelection([...selection, exercise]);
-            else notify('Exercise limit reached. Deselect an exercise to choose another.', 'info');
-          }} />
-        </DialogContent>}
-        <DialogActions>
-          <Button onClick={() => setSelection(null)}>Cancel</Button>
-          <Button variant="contained" disabled={!selection?.length} onClick={addExercises}>Add selected</Button>
-        </DialogActions>
-      </Dialog>
+      <SessionExercisePicker selection={selection} excludedIds={draft.exercises.map(({ id }) => id)}
+        onSelectionChange={setSelection} onAdd={addExercises} />
       <ConfirmDialog open={confirm !== null} title={title} description={discard ? 'Nothing will be saved.' : 'The logged values will be removed from this workout.'}
         confirmLabel={discard ? 'Discard workout' : 'Remove'} onCancel={() => setConfirm(null)} onConfirm={confirmRemoval} />
     </Stack>

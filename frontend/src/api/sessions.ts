@@ -31,10 +31,26 @@ export interface Session {
   repCount: number;
 }
 
+export type SessionSummary = Pick<Session, 'id' | 'name' | 'sessionDate' | 'notes' | 'volume' | 'setCount' | 'repCount'> & {
+  exerciseCount: number;
+};
+
+export function listSessions(signal?: AbortSignal) {
+  return apiRequest<SessionSummary[]>('/sessions', { signal });
+}
+
 export function saveSession(body: SessionInput) {
   return apiRequest<Session>('/sessions', { method: 'POST', body });
 }
 
 export function getSession(id: string, signal?: AbortSignal) {
   return apiRequest<Session>(`/sessions/${encodeURIComponent(id)}`, { signal });
+}
+
+export function updateSession(id: number, body: SessionInput) {
+  return apiRequest<Session>(`/sessions/${id}`, { method: 'PUT', body });
+}
+
+export function deleteSession(id: number) {
+  return apiRequest<void>(`/sessions/${id}`, { method: 'DELETE' });
 }

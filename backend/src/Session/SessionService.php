@@ -20,22 +20,67 @@ final class SessionService
 
     public function create(int $owner, array $input): array
     {
-        $this->db->beginTransaction();
-        try {
+        return $this->transaction(function () use ($owner, $input): array {
             [$name, $date, $notes, $exercises] = $this->validate($owner, $input);
             $id = (int) $this->query(
                 'INSERT INTO workout_sessions (owner_id, name, session_date, notes) VALUES (?, ?, ?, ?) RETURNING id',
                 [$owner, $name, $date, $notes],
             )->fetchColumn();
             $this->insertExercises($id, $exercises);
-            $session = $this->show($owner, $id);
-            $this->db->commit();
-            return $session;
-        } catch (Throwable $error) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
+            return $this->show($owner, $id);
+        });
+    }
+
+    public function index(int $owner): array
+    {
+        $rows = $this->query(
+            'SELECT s.id, s.name, s.session_date, s.notes,
+                    COUNT(DISTINCT se.id) AS exercise_count, COUNT(ws.id) AS set_count,
+                    COALESCE(SUM(ws.reps), 0) AS rep_count, COALESCE(SUM(ws.weight * ws.reps), 0) AS volume
+             FROM workout_sessions s
+             LEFT JOIN session_exercises se ON se.session_id = s.id
+             LEFT JOIN workout_sets ws ON ws.session_exercise_id = se.id
+             WHERE s.owner_id = ?
+             GROUP BY s.id
+             ORDER BY s.session_date DESC, s.id DESC',
+            [$owner],
+        )->fetchAll();
+
+        return array_map(static fn (array $row): array => [
+            'id' => (int) $row['id'],
+            'name' => $row['name'],
+            'sessionDate' => $row['session_date'],
+            'notes' => $row['notes'],
+            'exerciseCount' => (int) $row['exercise_count'],
+            'setCount' => (int) $row['set_count'],
+            'repCount' => (int) $row['rep_count'],
+            'volume' => (float) $row['volume'],
+        ], $rows);
+    }
+
+    public function update(int $owner, int $id, array $input): array
+    {
+        return $this->transaction(function () use ($owner, $id, $input): array {
+            if ($this->query('SELECT id FROM workout_sessions WHERE id = ? AND owner_id = ? FOR UPDATE', [$id, $owner])->fetchColumn() === false) {
+                throw new ApiException(404, 'not_found', 'Session not found.');
             }
-            throw $error;
+
+            $linkedExerciseIds = $this->query('SELECT exercise_id FROM session_exercises WHERE session_id = ?', [$id])->fetchAll(PDO::FETCH_COLUMN);
+            [$name, $date, $notes, $exercises] = $this->validate($owner, $input, array_map('intval', $linkedExerciseIds));
+            $this->query(
+                'UPDATE workout_sessions SET name = ?, session_date = ?, notes = ?, updated_at = now() WHERE id = ?',
+                [$name, $date, $notes, $id],
+            );
+            $this->query('DELETE FROM session_exercises WHERE session_id = ?', [$id]);
+            $this->insertExercises($id, $exercises);
+            return $this->show($owner, $id);
+        });
+    }
+
+    public function delete(int $owner, int $id): void
+    {
+        if ($this->query('DELETE FROM workout_sessions WHERE id = ? AND owner_id = ?', [$id, $owner])->rowCount() === 0) {
+            throw new ApiException(404, 'not_found', 'Session not found.');
         }
     }
 
@@ -104,14 +149,14 @@ final class SessionService
         ];
     }
 
-    private function validate(int $owner, array $input, array $linkedExerciseIds = []): array
+    private function validate(int $owner, array $input, ?array $linkedExerciseIds = null): array
     {
         $validator = new Validator();
         $name = $validator->string($input['name'] ?? null, 'name', 2, 100);
         $date = $validator->date($input['sessionDate'] ?? null, 'sessionDate', date('Y-m-d'));
         $notes = $validator->string($input['notes'] ?? null, 'notes', 0, 1000, optional: true);
         $entries = $this->validateList($validator, $input['exercises'] ?? null, 'exercises', 'exercises');
-        $available = $this->lockAvailableExercises($owner, $entries, $linkedExerciseIds);
+        $available = $this->lockAvailableExercises($owner, $entries, $linkedExerciseIds ?? []);
         $seen = [];
         $exercises = [];
         foreach ($entries as $index => $entry) {
@@ -143,7 +188,7 @@ final class SessionService
             $exercises[] = [$exerciseId, $sets];
         }
         $message = null;
-        if (($input['exercises'] ?? null) === []) {
+        if ($linkedExerciseIds === null && ($input['exercises'] ?? null) === []) {
             $message = 'Complete at least one set before finishing the workout.';
             $validator->reject('exercises', $message);
         }
@@ -209,5 +254,20 @@ final class SessionService
         $statement = $this->db->prepare($sql);
         $statement->execute($params);
         return $statement;
+    }
+
+    private function transaction(callable $operation): array
+    {
+        $this->db->beginTransaction();
+        try {
+            $result = $operation();
+            $this->db->commit();
+            return $result;
+        } catch (Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
     }
 }
