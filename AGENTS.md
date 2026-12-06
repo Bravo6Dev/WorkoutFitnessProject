@@ -48,10 +48,10 @@ docker compose ps                        # db, api, web healthy/running
 docker compose exec -T api sh -c 'for f in $(find /var/www/html -name "*.php"); do php -l "$f" >/dev/null || exit 1; done'
 cd frontend && npm run build             # tsc --noEmit + vite build, zero errors
 cd frontend && npm run lint              # eslint, zero errors
-curl smoke checks of every endpoint you add/change, via http://localhost:8080/api (valid + invalid + unauthorized cases)
+curl smoke checks of every endpoint you add/change, via http://localhost:8088/api (valid + invalid + unauthorized cases)
 ```
 
-App URL: http://localhost:8080 (web). Postgres exposed on 5433 for local inspection.
+App URL: http://localhost:8088 (web). Postgres exposed on 5434 for local inspection.
 
 ## Design (UI) — "athletics results sheet"
 
