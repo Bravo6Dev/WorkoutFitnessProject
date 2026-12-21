@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Account\AccountController;
+use App\Controllers\AccountController;
 use App\Controllers\MuscleGroupController;
 use App\Controllers\RoutineController;
 use App\Controllers\StatsController;
