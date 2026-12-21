@@ -115,7 +115,7 @@ Unchanged. Missing or invalid token → 401. Another user's resource → 404. Ed
 2. **Database unreachable on a matched route** still returns 503 with the generic message, through the existing exception handler.
 3. **Transactions**: every multi-record write (routine save, session create and update, exercise save and delete) stays inside one service-owned transaction, with rollback on any `Throwable`. Models must never begin or commit transactions.
 4. **Lock order and lock types are unchanged**: `FOR UPDATE` on the parent row before child writes, `FOR SHARE` on exercises in ascending id order.
-5. **Validation order and messages are unchanged.** That includes the routine and session rule that a missing or not-found parent returns 404 *before* body validation, and the lazy body read (`callable $readInput`) that keeps that order.
+5. **Validation order and messages are unchanged.** That includes the routine rule that a missing or not-found routine returns 404 *before* the body is read, and the lazy body read (`callable $readInput`) that keeps that order. Sessions keep today's order: the controller reads the body first, so malformed JSON returns 400 even when the session is missing, and the 404 ownership check runs before body validation.
 6. **Id parsing**: `Controller::parseId` uses the strict rule for every area (see Resolved Decisions). Exercise ids such as `+5` or ` 5` now return 404, the same as routines and sessions do today.
 7. **The Exercise list query-parameter checks** (`search`, `muscleGroupId`) currently sit in `ExerciseController`. They move into `ExerciseService::list` with the same field names and messages.
 8. **JSON number shapes**: weights stay JSON numbers via `(float)`, counts via `(int)`, and timestamps via `DATE_ATOM`. A View must reproduce each cast exactly as today.
@@ -181,3 +181,4 @@ None.
 ## Resolved Decisions
 
 - **Id parsing (was Open Question 1):** one strict rule everywhere. `Controller::parseId` accepts only `^[1-9][0-9]*$` up to 2147483647, and anything else returns 404 with the area's not-found message. This is the single deliberate exception to "no API change": `/api/exercises/{id}` stops accepting forms such as `+5` or ids padded with whitespace. The baseline diff (AC-8) is expected to differ only in the exercise cases that cover those forms.
+- **Session update order (found during implementation, 2026-12-21):** the spec first said sessions return 404 before reading the body, like routines. Today's session code reads the body first, so `PUT /api/sessions/{id}` on a missing session with malformed JSON returns 400. The developer chose to keep 400 (no API change), and Edge Case 5 was corrected.
