@@ -6,7 +6,7 @@ Authoritative requirements: `docs/workout-srs.md` (SRS v1.1). Summary/decisions:
 
 - **No automated tests.** Do not write unit, integration, E2E, or any test files/frameworks (no PHPUnit, Vitest, Jest, Playwright). Verify by running the app and calling the API (curl) instead.
 - **Backend is native PHP 8.3** — no Laravel or any other application framework, no Laravel components (no Eloquent/Illuminate). Use PDO with prepared statements. No Composer dependencies are needed; use a small PSR-4-style `spl_autoload_register` in `backend/src/bootstrap.php`.
-- Keep it simple: no Clean Architecture/CQRS/generic repositories/DI containers. Layers: HTTP (router, controllers) → services (business rules + validation) → PDO queries inside services or small data classes.
+- Keep it simple: no Clean Architecture/CQRS/generic repositories/DI containers. Controllers call services for rules and transactions, or models directly when no rules apply. Models own application SQL and return plain rows or scalars. Controllers pass results to static, pure views for JSON shaping. See [ADR 0001](docs/adr/0001-mvc-backend-structure.md).
 - Do not run `git add` / `git commit`. The orchestrator commits.
 - Do not put requirement IDs, "sprint", "MVP", "for now", or "TODO" in code comments. Comments explain *why*, sparingly.
 
@@ -15,11 +15,15 @@ Authoritative requirements: `docs/workout-srs.md` (SRS v1.1). Summary/decisions:
 ```
 docker-compose.yml          db (postgres:16, named volume), api (php:8.3-apache + pdo_pgsql), web (nginx serving built frontend, proxies /api to api)
 backend/
-  public/index.php          front controller (Apache DocumentRoot, all routes rewritten here)
+  public/index.php          front controller (bootstrap and dispatch)
+  routes/api.php            API route table (method, path, controller, action)
   src/bootstrap.php         autoloader, config from env, error handling
-  src/Http/                 Router, Request, Response, ApiException
+  src/Controllers/          authenticate, parse requests, call services or models, send responses
+  src/Services/             validation, business rules, transactions (only where rules exist)
+  src/Models/               one per area, plain rows or scalars, shared base Model::query
+  src/Views/                static, pure JSON response shapers
+  src/Http/                 Router, ControllerFactory, Request, Response, ApiException, Validator
   src/Auth/                 token auth (bearer tokens, sha256-hashed in DB)
-  src/<Area>/               one folder per area: Account, Exercise, Routine, Session, Stats — Controller + Service
   database/migrations/*.sql ordered SQL migrations applied by bin/migrate.php at container start (schema_migrations table)
   database/seeds/*.sql      idempotent seed data (muscle groups, shared exercises)
   bin/migrate.php
