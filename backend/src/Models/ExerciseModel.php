@@ -17,15 +17,27 @@ final class ExerciseModel extends Model
 
     public function lockAvailable(int $owner, array $ids): array
     {
+        return $this->lockRows($owner, $ids, includeDeleted: false);
+    }
+
+    public function lockIncludingDeleted(int $owner, array $ids): array
+    {
+        return $this->lockRows($owner, $ids, includeDeleted: true);
+    }
+
+    private function lockRows(int $owner, array $ids, bool $includeDeleted): array
+    {
         if ($ids === []) {
             return [];
         }
         $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+        $columns = $includeDeleted ? 'id, deleted_at' : 'id';
+        $activeOnly = $includeDeleted ? '' : ' AND deleted_at IS NULL';
         return $this->query(
-            "SELECT id FROM exercises WHERE (owner_id IS NULL OR owner_id = ?) AND deleted_at IS NULL
+            "SELECT $columns FROM exercises WHERE (owner_id IS NULL OR owner_id = ?)$activeOnly
              AND id IN ($placeholders) ORDER BY id FOR SHARE",
             [$owner, ...$ids],
-        )->fetchAll(PDO::FETCH_COLUMN);
+        )->fetchAll($includeDeleted ? PDO::FETCH_ASSOC : PDO::FETCH_COLUMN);
     }
 
     public function listForOwner(int $owner, string $search, ?int $groupId): array

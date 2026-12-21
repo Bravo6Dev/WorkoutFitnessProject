@@ -6,8 +6,8 @@ use App\Controllers\AccountController;
 use App\Controllers\ExerciseController;
 use App\Controllers\MuscleGroupController;
 use App\Controllers\RoutineController;
+use App\Controllers\SessionController;
 use App\Controllers\StatsController;
-use App\Session\SessionController;
 
 return [
     ['POST', '/api/auth/register', AccountController::class, 'register'],
