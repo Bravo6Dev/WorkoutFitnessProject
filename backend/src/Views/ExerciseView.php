@@ -29,6 +29,17 @@ final class ExerciseView
         ];
     }
 
+    public static function reference(array $row): array
+    {
+        return [
+            'id' => (int) $row['exercise_id'],
+            'name' => $row['exercise_name'],
+            'muscleGroup' => ['id' => (int) $row['group_id'], 'name' => $row['group_name']],
+            'isSystem' => $row['owner_id'] === null,
+            'deleted' => $row['deleted_at'] !== null,
+        ];
+    }
+
     public static function deletion(string $mode): array
     {
         return ['mode' => $mode];

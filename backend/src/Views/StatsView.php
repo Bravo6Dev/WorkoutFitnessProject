@@ -6,10 +6,11 @@ namespace App\Views;
 
 final class StatsView
 {
-    public static function stats(?string $from, ?string $to, array $totals, array $weeks, array $progression): array
+    public static function stats(array $results): array
     {
+        $totals = $results['totals'];
         $exercises = [];
-        foreach ($progression as $row) {
+        foreach ($results['progression'] as $row) {
             $exerciseId = (int) $row['exercise_id'];
             $exercises[$exerciseId] ??= ['exercise' => self::exercise($row), 'points' => []];
             $exercises[$exerciseId]['points'][] = self::session($row) + [
@@ -19,7 +20,7 @@ final class StatsView
         }
 
         return [
-            'range' => ['from' => $from, 'to' => $to],
+            'range' => ['from' => $results['from'], 'to' => $results['to']],
             'totals' => [
                 'sessions' => (int) $totals['sessions'],
                 'sets' => (int) $totals['sets'],
@@ -30,7 +31,7 @@ final class StatsView
                 'weekStart' => $row['week_start'],
                 'sessions' => (int) $row['sessions'],
                 'volume' => (float) $row['volume'],
-            ], $weeks),
+            ], $results['weekly']),
             'exercises' => array_values($exercises),
         ];
     }

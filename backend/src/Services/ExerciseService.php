@@ -10,10 +10,11 @@ use App\Models\ExerciseModel;
 use App\Models\MuscleGroupModel;
 use PDO;
 use PDOException;
-use Throwable;
 
 final class ExerciseService
 {
+    use Transactional;
+
     private const DUPLICATE = 'An exercise with this name already exists in your library.';
 
     public function __construct(
@@ -143,20 +144,5 @@ final class ExerciseService
     private function notFound(): ApiException
     {
         return new ApiException(404, 'not_found', 'Exercise not found.');
-    }
-
-    private function transaction(callable $operation): mixed
-    {
-        $this->db->beginTransaction();
-        try {
-            $result = $operation();
-            $this->db->commit();
-            return $result;
-        } catch (Throwable $error) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            throw $error;
-        }
     }
 }

@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Auth\TokenAuth;
 use App\Http\ApiException;
 use App\Http\Validator;
+use App\Models\TokenModel;
 use App\Models\UserModel;
 use PDO;
-use Throwable;
 
 final class AccountService
 {
+    use Transactional;
+
     public function __construct(
         private readonly PDO $db,
         private readonly UserModel $users,
-        private readonly TokenAuth $auth,
+        private readonly TokenModel $tokens,
     ) {
     }
 
@@ -32,8 +33,7 @@ final class AccountService
         $validator->throwIfInvalid();
 
         $hash = self::passwordHash($password);
-        $this->db->beginTransaction();
-        try {
+        return $this->transaction(function () use ($name, $phone, $hash): array {
             $user = $this->users->insert($name, $phone, $hash);
 
             if ($user === false) {
@@ -41,15 +41,8 @@ final class AccountService
                 throw new ApiException(409, 'conflict', $message, ['phone' => $message]);
             }
 
-            $token = $this->auth->issue($user['id']);
-            $this->db->commit();
-            return [$token, $user];
-        } catch (Throwable $error) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            throw $error;
-        }
+            return [$this->issueToken($user['id']), $user];
+        });
     }
 
     public function login(array $input): array
@@ -72,7 +65,15 @@ final class AccountService
         }
 
         unset($user['password_hash']);
-        return [$this->auth->issue($user['id']), $user];
+        return [$this->issueToken($user['id']), $user];
+    }
+
+    private function issueToken(int $userId): string
+    {
+        $token = bin2hex(random_bytes(32));
+        $this->tokens->insert($userId, hash('sha256', $token));
+
+        return $token;
     }
 
     public function updateName(int $userId, array $input): array

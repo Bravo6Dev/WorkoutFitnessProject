@@ -43,6 +43,7 @@ final class SessionController extends Controller
     {
         $user = $this->user($request);
         $sessionId = $this->parseId($id, 'Session not found.');
+        // Read JSON before checking ownership to preserve the 400 for malformed bodies.
         $rows = $this->sessions->save($user['id'], $request->json(associative: false), $sessionId);
         Response::json(SessionView::detail($sessionId, $rows));
     }

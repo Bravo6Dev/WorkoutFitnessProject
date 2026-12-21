@@ -36,13 +36,7 @@ final class SessionView
             $exercises[$entryId] ??= [
                 'id' => $entryId,
                 'position' => (int) $row['position'],
-                'exercise' => [
-                    'id' => (int) $row['exercise_id'],
-                    'name' => $row['exercise_name'],
-                    'muscleGroup' => ['id' => (int) $row['group_id'], 'name' => $row['group_name']],
-                    'isSystem' => $row['owner_id'] === null,
-                    'deleted' => $row['deleted_at'] !== null,
-                ],
+                'exercise' => ExerciseView::reference($row),
                 'sets' => [],
                 'volume' => 0,
             ];

@@ -10,7 +10,7 @@ use DateTimeImmutable;
 
 final class StatsService
 {
-    public function __construct(private readonly StatsModel $results)
+    public function __construct(private readonly StatsModel $model)
     {
     }
 
@@ -27,7 +27,7 @@ final class StatsService
         $totals = ['sessions' => 0, 'sets' => 0, 'reps' => 0, 'volume' => 0];
         $weeks = [];
         $progression = [];
-        foreach ($this->results->aggregates($owner, $from, $to) as $row) {
+        foreach ($this->model->aggregates($owner, $from, $to) as $row) {
             if ($row['exercise_id'] !== null) {
                 $progression[] = $row;
             } elseif ($row['week_start'] !== null) {
@@ -38,12 +38,18 @@ final class StatsService
         }
 
         $weekly = self::fillWeeks($weeks, $from ?? array_key_first($weeks), $to ?? date('Y-m-d'));
-        return [$from, $to, $totals, $weekly, $progression];
+        return [
+            'from' => $from,
+            'to' => $to,
+            'totals' => $totals,
+            'weekly' => $weekly,
+            'progression' => $progression,
+        ];
     }
 
     public function records(int $owner): array
     {
-        return $this->results->records($owner);
+        return $this->model->records($owner);
     }
 
     private static function fillWeeks(array $weeks, ?string $from, string $to): array

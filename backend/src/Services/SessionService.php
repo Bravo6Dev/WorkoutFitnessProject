@@ -10,10 +10,11 @@ use App\Models\ExerciseModel;
 use App\Models\SessionModel;
 use PDO;
 use stdClass;
-use Throwable;
 
 final class SessionService
 {
+    use Transactional;
+
     public function __construct(
         private readonly PDO $db,
         private readonly SessionModel $sessions,
@@ -38,8 +39,7 @@ final class SessionService
 
     public function save(int $owner, array $input, ?int $id = null): array
     {
-        $this->db->beginTransaction();
-        try {
+        return $this->transaction(function () use ($owner, $input, $id): array {
             $linkedExerciseIds = null;
             if ($id !== null) {
                 if (!$this->sessions->lockForOwner($owner, $id)) {
@@ -58,15 +58,8 @@ final class SessionService
             }
 
             $this->sessions->insertExercises($id, $exercises);
-            $rows = $this->show($owner, $id);
-            $this->db->commit();
-            return $rows;
-        } catch (Throwable $error) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            throw $error;
-        }
+            return $this->show($owner, $id);
+        });
     }
 
     public function delete(int $owner, int $id): void

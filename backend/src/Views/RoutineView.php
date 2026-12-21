@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Views;
 
+use DateTimeImmutable;
+
 final class RoutineView
 {
     public static function list(array $rows): array
@@ -14,7 +16,7 @@ final class RoutineView
             'description' => $row['description'],
             'exerciseCount' => (int) $row['exercise_count'],
             'setCount' => (int) $row['set_count'],
-            'updatedAt' => (new \DateTimeImmutable($row['updated_at']))->format(DATE_ATOM),
+            'updatedAt' => (new DateTimeImmutable($row['updated_at']))->format(DATE_ATOM),
         ], $rows);
     }
 
@@ -30,13 +32,7 @@ final class RoutineView
                 'id' => $entry,
                 'position' => (int) $row['position'],
                 'restSeconds' => (int) $row['rest_seconds'],
-                'exercise' => [
-                    'id' => (int) $row['exercise_id'],
-                    'name' => $row['exercise_name'],
-                    'muscleGroup' => ['id' => (int) $row['group_id'], 'name' => $row['group_name']],
-                    'isSystem' => $row['owner_id'] === null,
-                    'deleted' => $row['deleted_at'] !== null,
-                ],
+                'exercise' => ExerciseView::reference($row),
                 'sets' => [],
             ];
             if ($row['set_position'] !== null) {

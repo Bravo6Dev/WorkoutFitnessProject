@@ -10,10 +10,11 @@ use App\Models\ExerciseModel;
 use App\Models\RoutineModel;
 use PDO;
 use stdClass;
-use Throwable;
 
 final class RoutineService
 {
+    use Transactional;
+
     private const UNAVAILABLE_EXERCISE = 'This exercise is not available.';
 
     public function __construct(
@@ -40,8 +41,7 @@ final class RoutineService
 
     public function save(int $owner, callable $readInput, ?int $id = null): array
     {
-        $this->db->beginTransaction();
-        try {
+        return $this->transaction(function () use ($owner, $readInput, $id): array {
             if ($id !== null && !$this->routines->lockForOwner($owner, $id)) {
                 throw $this->notFound();
             }
@@ -55,15 +55,8 @@ final class RoutineService
             }
 
             $this->routines->insertExercises($id, $exercises);
-            $rows = $this->show($owner, $id);
-            $this->db->commit();
-            return $rows;
-        } catch (Throwable $error) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            throw $error;
-        }
+            return $this->show($owner, $id);
+        });
     }
 
     public function delete(int $owner, int $id): void

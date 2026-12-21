@@ -32,7 +32,7 @@ final class ControllerFactory
     {
         $build = match ($class) {
             AccountController::class => static fn (PDO $db, TokenAuth $auth) =>
-                new AccountController(new AccountService($db, new UserModel($db), $auth), $auth),
+                new AccountController(new AccountService($db, new UserModel($db), new TokenModel($db)), $auth),
             MuscleGroupController::class => static fn (PDO $db, TokenAuth $auth) =>
                 new MuscleGroupController(new MuscleGroupModel($db), $auth),
             ExerciseController::class => static fn (PDO $db, TokenAuth $auth) =>

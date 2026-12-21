@@ -14,14 +14,6 @@ final class TokenAuth
     {
     }
 
-    public function issue(int $userId): string
-    {
-        $token = bin2hex(random_bytes(32));
-        $this->tokens->insert($userId, hash('sha256', $token));
-
-        return $token;
-    }
-
     public function requireUser(Request $request): array
     {
         $user = $this->tokens->touchAndFindUser($this->tokenHash($request));

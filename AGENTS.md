@@ -20,7 +20,7 @@ backend/
   src/bootstrap.php         autoloader, config from env, error handling
   src/Controllers/          authenticate, parse requests, call services or models, send responses
   src/Services/             validation, business rules, transactions (only where rules exist)
-  src/Models/               one per area, plain rows or scalars, shared base Model::query
+  src/Models/               models by area (e.g. Account uses UserModel and TokenModel), plain rows or scalars, shared base Model::query
   src/Views/                static, pure JSON response shapers
   src/Http/                 Router, ControllerFactory, Request, Response, ApiException, Validator
   src/Auth/                 token auth (bearer tokens, sha256-hashed in DB)

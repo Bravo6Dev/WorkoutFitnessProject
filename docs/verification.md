@@ -33,7 +33,7 @@ Verified on 2026-12-21 against the Docker stack built from the `mvc-backend` bra
 - With the database stopped, an unknown route returns 404 and login returns 503 with the generic message. An unknown controller class returns the generic 500.
 - A failed routine save leaves the routine list unchanged. Editing a session that contains a soft-deleted exercise succeeds. Adding a soft-deleted exercise to another session, or to a new one, returns 422 and leaves the existing session unchanged.
 - After a password change the old password returns 401, and a logged-out token returns 401.
-- Gates: `docker compose up -d --build` and `ps` show db, api and web up; `php -l` passes for all 37 PHP files in the api container; frontend `npm run build` and `npm run lint` pass.
+- Gates: `docker compose up -d --build` and `ps` show db, api and web up; `php -l` passes for all 38 PHP files in the api container; frontend `npm run build` and `npm run lint` pass.
 
 ### Preserved quirks (follow-ups)
 
