@@ -8,12 +8,14 @@ use App\Account\AccountController;
 use App\Account\AccountService;
 use App\Auth\TokenAuth;
 use App\Controllers\MuscleGroupController;
+use App\Controllers\RoutineController;
 use App\Exercise\ExerciseController;
 use App\Exercise\ExerciseService;
+use App\Models\ExerciseModel;
 use App\Models\MuscleGroupModel;
+use App\Models\RoutineModel;
 use App\Models\TokenModel;
-use App\Routine\RoutineController;
-use App\Routine\RoutineService;
+use App\Services\RoutineService;
 use App\Session\SessionController;
 use App\Session\SessionService;
 use App\Stats\StatsController;
@@ -33,7 +35,7 @@ final class ControllerFactory
             ExerciseController::class => static fn (PDO $db, TokenAuth $auth) =>
                 new ExerciseController(new ExerciseService($db), $auth),
             RoutineController::class => static fn (PDO $db, TokenAuth $auth) =>
-                new RoutineController(new RoutineService($db), $auth),
+                new RoutineController(new RoutineService($db, new RoutineModel($db), new ExerciseModel($db)), $auth),
             SessionController::class => static fn (PDO $db, TokenAuth $auth) =>
                 new SessionController(new SessionService($db), $auth),
             StatsController::class => static fn (PDO $db, TokenAuth $auth) =>
