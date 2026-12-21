@@ -1,12 +1,15 @@
 import { useRef, useState, type FormEvent } from 'react';
-import Add from '@mui/icons-material/Add';
+import { Plus } from 'lucide-react';
 import { Alert, Box, Button, Stack, TextField } from '@mui/material';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, type FieldErrors } from '../../../api/client';
 import { saveRoutine, type Routine } from '../../../api/routines';
 import { EmptyState } from '../../../components/EmptyState';
 import { PageHeader } from '../../../components/PageHeader';
+import { BackLink } from '../../../components/BackLink';
+import { useErrorFocus } from '../../../components/forms/useErrorFocus';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
+import { dockHeight } from '../../../theme';
 import { RoutineExerciseEditor } from '../components/RoutineExerciseEditor';
 import { RoutineExercisePicker } from '../components/RoutineExercisePicker';
 import { RoutineLoadState } from '../components/RoutineLoadState';
@@ -22,6 +25,7 @@ function RoutineEditor({ routine }: { routine?: Routine }) {
   const [pending, setPending] = useState(false);
   const [picking, setPicking] = useState(false);
   const submitting = useRef(false);
+  const focusError = useErrorFocus(pending);
   const setKey = useRef(0);
   const cancelPath = routine ? `/routines/${routine.id}` : '/routines';
 
@@ -38,11 +42,13 @@ function RoutineEditor({ routine }: { routine?: Routine }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current || picking) return;
+    const form = event.currentTarget;
     const { body, errors: invalid } = prepareRoutine(draft);
     setErrors(invalid ?? {});
     setMessage('');
     if (!body) {
       setMessage('Please check the highlighted fields.');
+      focusError(form);
       return;
     }
 
@@ -50,9 +56,10 @@ function RoutineEditor({ routine }: { routine?: Routine }) {
     setPending(true);
     try {
       const saved = await saveRoutine(body, routine?.id);
-      notify(routine ? 'Routine updated.' : 'Routine created.');
+      notify(routine ? 'Routine updated' : 'Routine created');
       navigate(`/routines/${saved.id}`, { replace: true });
     } catch (failure) {
+      focusError(form);
       if (failure instanceof ApiError) {
         setErrors(failure.fields);
         setMessage(failure.message);
@@ -82,7 +89,7 @@ function RoutineEditor({ routine }: { routine?: Routine }) {
           clearError('description');
         }} />
       <Box>
-        <Button variant="outlined" startIcon={<Add />} disabled={pending || draft.exercises.length >= routineLimit} onClick={() => setPicking(true)}>
+        <Button variant="outlined" startIcon={<Plus />} disabled={pending || draft.exercises.length >= routineLimit} onClick={() => setPicking(true)}>
           Add exercises ({draft.exercises.length}/{routineLimit})
         </Button>
       </Box>
@@ -95,7 +102,7 @@ function RoutineEditor({ routine }: { routine?: Routine }) {
           onRemove={() => updateExercises(draft.exercises.filter((item) => item !== entry))}
           nextSetKey={() => --setKey.current} />
       ))}
-      <Stack spacing={1} sx={{ position: { xs: 'sticky', md: 'static' }, bottom: 'calc(56px + env(safe-area-inset-bottom))', zIndex: 1, bgcolor: 'background.paper', borderTop: 1, borderColor: 'divider', p: 1.5 }}>
+      <Stack spacing={1} sx={{ position: { xs: 'sticky', md: 'static' }, bottom: dockHeight, zIndex: 1, bgcolor: 'background.default', py: 1.5 }}>
         {message && <Alert severity="error">{message}</Alert>}
         <Stack direction="row" justifyContent="flex-end" spacing={1}>
           <Button component={Link} to={cancelPath} disabled={pending}>Cancel</Button>
@@ -120,7 +127,7 @@ function EditRoutine({ id }: { id: string }) {
   return data ? <RoutineEditor routine={data} /> : (
     <Stack spacing={2.5}>
       <PageHeader title="Edit routine" />
-      <Button component={Link} to="/routines" sx={{ alignSelf: 'flex-start' }}>Back to routines</Button>
+      <BackLink to="/routines">Back to routines</BackLink>
       <RoutineLoadState error={error} retry={retry} />
     </Stack>
   );

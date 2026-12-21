@@ -1,16 +1,22 @@
-import FitnessCenterOutlined from '@mui/icons-material/FitnessCenterOutlined';
-import MenuBookOutlined from '@mui/icons-material/MenuBookOutlined';
-import ListAltOutlined from '@mui/icons-material/ListAltOutlined';
-import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
-import BarChartOutlined from '@mui/icons-material/BarChartOutlined';
-import PersonOutline from '@mui/icons-material/PersonOutline';
+import { BookOpen, Calendar, ChartNoAxesColumn, CircleUserRound, Dumbbell, ListChecks } from 'lucide-react';
 
 export const mainDestinations = [
-  { path: '/workout', title: 'Workout', icon: FitnessCenterOutlined, message: '' },
-  { path: '/library', title: 'Library', icon: MenuBookOutlined, message: 'The exercise library is being prepared.' },
-  { path: '/routines', title: 'Routines', icon: ListAltOutlined, message: 'Routine planning is being prepared.' },
-  { path: '/history', title: 'History', icon: HistoryOutlined, message: 'Workout history is being prepared.' },
-  { path: '/stats', title: 'Stats', icon: BarChartOutlined, message: 'Workout statistics are being prepared.' },
+  { path: '/workout', title: 'Workout', icon: Dumbbell },
+  { path: '/library', title: 'Library', icon: BookOpen },
+  { path: '/routines', title: 'Routines', icon: ListChecks },
+  { path: '/history', title: 'History', icon: Calendar },
+  { path: '/stats', title: 'Stats', icon: ChartNoAxesColumn },
 ];
 
-export const accountDestination = { path: '/account', title: 'Account', icon: PersonOutline };
+export const accountDestination = { path: '/account', title: 'Account', icon: CircleUserRound };
+
+/** The section a URL belongs to, so a routine or a saved workout keeps its tab lit. */
+export function currentSection(pathname: string) {
+  return `/${pathname.split('/')[1] || 'workout'}`;
+}
+
+/** "page" marks the exact page; "true" marks the section that contains it. */
+export function ariaCurrent(path: string, pathname: string) {
+  if (path !== currentSection(pathname)) return undefined;
+  return path === (pathname.replace(/\/$/, '') || '/workout') ? 'page' : 'true';
+}

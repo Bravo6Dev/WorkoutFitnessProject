@@ -34,7 +34,7 @@ UI language: English (LTR) only.
 
 ## Brand Commitments
 
-Name: "Workout Log & Fitness Tracker". No logo or brand assets exist.
+Name: "Workout Log & Fitness Tracker". No logo or brand assets exist. The interface is dark only, with a single lime accent (see DESIGN.md).
 
 ## Evidence on Hand
 

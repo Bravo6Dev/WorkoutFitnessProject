@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ApiError, type FieldErrors } from '../../api/client';
+import { useErrorFocus } from './useErrorFocus';
 
 export function useApiForm<T extends Record<string, string>>(initial: T) {
   const [values, setValues] = useState(initial);
@@ -7,6 +8,7 @@ export function useApiForm<T extends Record<string, string>>(initial: T) {
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
   const submitting = useRef(false);
+  const focusError = useErrorFocus(pending);
 
   function field(name: keyof T & string, helperText?: string) {
     return {
@@ -32,12 +34,14 @@ export function useApiForm<T extends Record<string, string>>(initial: T) {
   ) {
     event.preventDefault();
     if (submitting.current) return;
+    const form = event.currentTarget;
 
     const invalid = validate(values);
     setErrors(invalid);
     setMessage('');
     if (Object.keys(invalid).length > 0) {
       setMessage('Please check the highlighted fields.');
+      focusError(form);
       return;
     }
 
@@ -46,6 +50,7 @@ export function useApiForm<T extends Record<string, string>>(initial: T) {
     try {
       await save(values);
     } catch (error) {
+      focusError(form);
       if (error instanceof ApiError) {
         setErrors(error.fields);
         setMessage(error.message);

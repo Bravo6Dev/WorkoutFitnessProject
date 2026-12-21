@@ -1,9 +1,10 @@
-import ChevronRight from '@mui/icons-material/ChevronRight';
+import { ChevronRight } from 'lucide-react';
 import { Alert, Box, Button, List, ListItem, ListItemButton, Skeleton, Stack, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { listSessions } from '../../../api/sessions';
 import { EmptyState } from '../../../components/EmptyState';
 import { PageHeader } from '../../../components/PageHeader';
+import { surface } from '../../../theme';
 import { formatKg, formatNumber } from '../../../utils/formatNumber';
 import { formatDate } from '../../../utils/dates';
 import { HistoryLoadState, useHistoryQuery } from '../../history';
@@ -27,13 +28,13 @@ export function WorkoutHome({ draft, onStart }: { draft: WorkoutDraft | null; on
             <Typography variant="h2" id="your-routines">Your routines</Typography>
           </Stack>
           {error ? <Alert severity="error" action={<Button onClick={retry} color="inherit">Retry</Button>}>{error}</Alert>
-            : !data ? <Stack aria-label="Loading routines" aria-busy="true"><Skeleton height={48} /><Skeleton height={48} /></Stack>
+            : !data ? <Stack role="status" aria-label="Loading routines" aria-busy="true"><Skeleton height={48} /><Skeleton height={48} /></Stack>
               : data.length === 0 ? <EmptyState message="Create a reusable routine, or start an empty workout above."
                 action={<Button component={Link} to="/routines/new" variant="outlined">Create routine</Button>} />
                 : (
-                  <List disablePadding aria-labelledby="your-routines" sx={{ bgcolor: 'background.paper' }}>
-                    {data.map((routine) => (
-                      <ListItem key={routine.id} divider sx={{ gap: 2, justifyContent: 'space-between' }}>
+                  <List disablePadding aria-labelledby="your-routines" sx={surface}>
+                    {data.map((routine, index) => (
+                      <ListItem key={routine.id} divider={index < data.length - 1} sx={{ gap: 2, justifyContent: 'space-between' }}>
                         <Box sx={{ minWidth: 0 }}>
                           <Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{routine.name}</Typography>
                           <Typography variant="body2" color="text.secondary">
@@ -64,9 +65,9 @@ function RecentWorkouts() {
       {!sessions ? <HistoryLoadState error={error} retry={retry} label="Loading recent workouts" /> : sessions.length === 0 ? (
         <EmptyState message="No workouts saved yet. Finish a workout to see it here." />
       ) : (
-        <List disablePadding aria-labelledby="recent-workouts" sx={{ bgcolor: 'background.paper' }}>
-          {sessions.slice(0, 3).map((session) => (
-            <ListItem key={session.id} disablePadding divider>
+        <List disablePadding aria-labelledby="recent-workouts" sx={surface}>
+          {sessions.slice(0, 3).map((session, index, recent) => (
+            <ListItem key={session.id} disablePadding divider={index < recent.length - 1}>
               <ListItemButton component={Link} to={`/history/${session.id}`} sx={{ gap: 1, minHeight: 56 }}>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{session.name}</Typography>
@@ -78,7 +79,7 @@ function RecentWorkouts() {
                   <Box component="span" sx={{ display: 'block', fontWeight: 700, color: 'text.primary' }}>{formatKg(session.volume)}</Box>
                   volume
                 </Typography>
-                <ChevronRight color="action" fontSize="small" />
+                <ChevronRight aria-hidden />
               </ListItemButton>
             </ListItem>
           ))}

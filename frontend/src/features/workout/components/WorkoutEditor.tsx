@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import ExpandMore from '@mui/icons-material/ExpandMore';
+import { ChevronDown } from 'lucide-react';
 import { Accordion, AccordionDetails, AccordionSummary, Alert, Button, Stack, TextField, Typography } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import { useNavigate } from 'react-router-dom';
@@ -8,7 +8,9 @@ import { saveSession } from '../../../api/sessions';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { EmptyState } from '../../../components/EmptyState';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
+import { useErrorFocus } from '../../../components/forms/useErrorFocus';
 import { SessionExercisePicker } from '../../../components/session/SessionExercisePicker';
+import { useDocumentTitle } from '../../../components/useDocumentTitle';
 import { atMidnight, formatDate } from '../../../utils/dates';
 import { localToday, maxEntries, remapSessionErrors, setErrors, textLength } from '../../../utils/sessionInput';
 import type { Exercise } from '../../library';
@@ -33,6 +35,8 @@ export function WorkoutEditor({ draft, onChange, onSaved }: {
   const [selection, setSelection] = useState<Exercise[] | null>(null);
   const active = useRef(false);
   const requestPending = useRef(false);
+  const focusError = useErrorFocus(saving);
+  useDocumentTitle(draft.name.trim() || 'Workout');
 
   useEffect(() => {
     active.current = true;
@@ -109,11 +113,13 @@ export function WorkoutEditor({ draft, onChange, onSaved }: {
   async function finish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (requestPending.current) return;
+    const form = event.currentTarget;
     const { input, completed, fields } = prepareSession(draft);
     setFields(fields);
     if (fields.sessionDate || fields.notes) setDetailsOpen(true);
     if (completed.length === 0 || Object.keys(fields).length > 0) {
       setMessage(completed.length === 0 ? noCompletedSets : 'Please check the highlighted fields.');
+      focusError(form);
       return;
     }
     requestPending.current = true;
@@ -126,6 +132,7 @@ export function WorkoutEditor({ draft, onChange, onSaved }: {
       if (active.current) navigate(`/history/${session.id}`, { replace: true });
     } catch (error) {
       if (!active.current) return;
+      focusError(form);
       setMessage(error instanceof ApiError ? error.message : 'Could not save your workout. Try again.');
       if (error instanceof ApiError && error.status === 422) {
         const validationFields = remapSessionErrors(error.fields, completed);
@@ -153,7 +160,7 @@ export function WorkoutEditor({ draft, onChange, onSaved }: {
           onChange={(event) => { replaceErrors('name'); onChange({ ...draft, name: event.target.value }); }} />
         <Accordion disableGutters elevation={0} expanded={detailsOpen} onChange={(_, expanded) => setDetailsOpen(expanded)}
           sx={{ bgcolor: 'transparent', '&::before': { display: 'none' }, borderBottom: 1, borderColor: 'divider' }}>
-          <AccordionSummary id="workout-details" aria-controls="workout-details-panel" expandIcon={<ExpandMore />}
+          <AccordionSummary id="workout-details" aria-controls="workout-details-panel" expandIcon={<ChevronDown />}
             sx={{ minHeight: 44, px: 0.5, '& .MuiAccordionSummary-content': { my: 0.5 } }}>
             <Stack direction="row" alignItems="baseline" gap={1.5}>
               <Typography variant="body2" fontWeight={700}>Details</Typography>

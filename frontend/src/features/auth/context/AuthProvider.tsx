@@ -63,11 +63,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       signIn: async (values) => {
         acceptSession(await login(values));
-        notify('Logged in.');
+        notify('Logged in');
       },
       signUp: async (values) => {
         acceptSession(await register(values));
-        notify('Your account was created.');
+        notify('Your account was created');
       },
       signOut: async () => {
         if (logoutInProgress.current) return;
@@ -79,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (token === readToken()) {
             saveToken(null);
             setUser(null);
-            notify('Logged out.');
+            notify('Logged out');
           }
         } catch (error) {
           if (!(error instanceof ApiError && error.status === 401)) {

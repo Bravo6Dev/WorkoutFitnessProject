@@ -22,7 +22,7 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
           anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
           onClose={(_, reason) => { if (reason !== 'clickaway') setMessage(null); }}
         >
-          <Alert variant="filled" severity={message.severity} onClose={() => setMessage(null)}>
+          <Alert severity={message.severity} sx={{ border: 1, borderColor: 'divider', fontWeight: 600 }} onClose={() => setMessage(null)}>
             {message.text}
           </Alert>
         </Snackbar>

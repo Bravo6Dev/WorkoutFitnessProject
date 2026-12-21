@@ -1,42 +1,31 @@
-import { BottomNavigation, BottomNavigationAction, Paper } from '@mui/material';
+import { BottomNavigation, BottomNavigationAction, Box } from '@mui/material';
 import { Link, useLocation } from 'react-router-dom';
 import { mobileNavHeight } from '../../theme';
-import { mainDestinations } from './destinations';
+import { ariaCurrent, currentSection, mainDestinations } from './destinations';
 
 export function MobileNav() {
-  const pathname = useLocation().pathname.replace(/\/$/, '') || '/workout';
+  const { pathname } = useLocation();
 
   return (
-    <Paper
+    <Box
       component="nav"
       aria-label="Main navigation"
-      square
-      elevation={0}
-      sx={{
-        display: { md: 'none' },
-        position: 'fixed',
-        bottom: 0,
-        insetInline: 0,
-        zIndex: 'appBar',
-        borderTop: 1,
-        borderColor: 'divider',
-        pb: 'env(safe-area-inset-bottom)',
-      }}
+      sx={{ display: { md: 'none' }, bgcolor: 'background.paper', borderTop: 1, borderColor: 'divider', pb: 'env(safe-area-inset-bottom)' }}
     >
-      <BottomNavigation showLabels value={pathname} sx={{ height: mobileNavHeight }}>
+      <BottomNavigation showLabels value={currentSection(pathname)} sx={{ height: mobileNavHeight }}>
         {mainDestinations.map(({ path, title, icon: Icon }) => (
           <BottomNavigationAction
             key={path}
             component={Link}
             to={path}
             value={path}
-            icon={<Icon />}
+            icon={<Icon aria-hidden />}
             label={title}
-            aria-current={path === pathname ? 'page' : undefined}
-            sx={{ '&.Mui-focusVisible': { outlineOffset: -3 } }}
+            aria-current={ariaCurrent(path, pathname)}
+            sx={{ '&.Mui-focusVisible': { outlineOffset: -3 }, '& .lucide': { width: 24, height: 24 } }}
           />
         ))}
       </BottomNavigation>
-    </Paper>
+    </Box>
   );
 }

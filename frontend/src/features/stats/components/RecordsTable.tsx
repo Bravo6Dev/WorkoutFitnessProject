@@ -51,7 +51,7 @@ export function RecordsTable({ records }: { records: PersonalRecord[] }) {
       <Box role="status">
         {selected && !hasSelectedRecord && <Typography color="text.secondary">No results recorded for {selected.name} yet.</Typography>}
       </Box>
-      {records.length === 0 ? <EmptyState message="No records yet — finish a workout to set your first PB." /> : (
+      {records.length === 0 ? <EmptyState message="No personal records yet. Finish a workout to set your first one." /> : (
         <TableContainer tabIndex={0} aria-label="Personal records table, scrolls horizontally on small screens" sx={{ bgcolor: 'background.paper', overflowX: 'auto' }}>
           <Table size="small" aria-label="All-time personal records" sx={{ minWidth: 640 }}>
             <TableHead>

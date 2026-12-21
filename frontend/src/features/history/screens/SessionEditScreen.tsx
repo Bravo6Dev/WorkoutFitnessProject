@@ -6,6 +6,8 @@ import { updateSession, type Session } from '../../../api/sessions';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { EmptyState } from '../../../components/EmptyState';
 import { PageHeader } from '../../../components/PageHeader';
+import { BackLink } from '../../../components/BackLink';
+import { useErrorFocus } from '../../../components/forms/useErrorFocus';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
 import { SessionExercisePicker } from '../../../components/session/SessionExercisePicker';
 import { localToday, maxEntries, remapSessionErrors } from '../../../utils/sessionInput';
@@ -31,7 +33,7 @@ function SessionEdit({ id }: { id: string }) {
       {session ? <SessionForm session={session} /> : (
         <>
           <HistoryLoadState error={error} retry={retry} label="Loading workout to edit" />
-          <Button component={Link} to="/history" sx={{ alignSelf: 'flex-start' }}>Back to history</Button>
+          <BackLink to="/history">Back to history</BackLink>
         </>
       )}
     </Stack>
@@ -48,6 +50,7 @@ function SessionForm({ session }: { session: Session }) {
   const [selection, setSelection] = useState<Exercise[] | null>(null);
   const [removal, setRemoval] = useState<Removal | null>(null);
   const requestPending = useRef(false);
+  const focusError = useErrorFocus(saving);
   const active = useRef(false);
   const detailPath = `/history/${session.id}`;
   const remaining = maxEntries - draft.exercises.length;
@@ -102,11 +105,13 @@ function SessionForm({ session }: { session: Session }) {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (requestPending.current || selection || removal) return;
+    const form = event.currentTarget;
     const { input, fields: invalid } = prepareSessionUpdate(draft);
     setFields(invalid);
     setMessage('');
     if (Object.keys(invalid).length > 0) {
       setMessage('Please check the highlighted fields.');
+      focusError(form);
       return;
     }
 
@@ -114,10 +119,11 @@ function SessionForm({ session }: { session: Session }) {
     setSaving(true);
     try {
       await updateSession(session.id, input);
-      notify('Workout updated.');
+      notify('Workout updated');
       if (active.current) navigate(detailPath, { replace: true });
     } catch (error) {
       if (!active.current) return;
+      focusError(form);
       setMessage(error instanceof ApiError ? error.message : 'Could not save your changes. Try again.');
       if (error instanceof ApiError) setFields(remapSessionErrors(error.fields, draft.exercises));
     } finally {

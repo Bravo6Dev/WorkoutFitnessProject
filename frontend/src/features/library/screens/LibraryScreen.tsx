@@ -1,4 +1,4 @@
-import Add from '@mui/icons-material/Add';
+import { Plus } from 'lucide-react';
 import { Alert, Box, Button, MenuItem, Skeleton, Stack, TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../../api/client';
@@ -49,8 +49,8 @@ export function LibraryScreen() {
       setDeleting(null);
       state.refresh();
       notify(mode === 'hard'
-        ? 'Exercise permanently removed.'
-        : 'Exercise hidden from the library and kept in workout history.');
+        ? 'Exercise permanently removed'
+        : 'Exercise hidden from the library and kept in workout history');
     } catch (error) {
       setDeleteError(error instanceof ApiError
         ? { message: error.message, routines: error.status === 409 ? error.details.routines ?? [] : [] }
@@ -71,8 +71,8 @@ export function LibraryScreen() {
             <MenuItem value="">All muscle groups</MenuItem>
             {groups?.map((group) => <MenuItem key={group.id} value={String(group.id)}>{group.name}</MenuItem>)}
           </TextField>
-        ) : <Skeleton variant="rounded" height={56} sx={{ minWidth: { sm: 160 } }} aria-label="Loading muscle groups" />}
-        <Button variant="contained" startIcon={<Add />} disabled={!groups?.length} onClick={() => setEditing(null)}>Add exercise</Button>
+        ) : <Skeleton variant="rounded" height={56} sx={{ minWidth: { sm: 160 } }} role="status" aria-label="Loading muscle groups" />}
+        <Button variant="contained" startIcon={<Plus />} disabled={!groups?.length} onClick={() => setEditing(null)}>Add exercise</Button>
       </Stack>
       {groupError && (
         <Alert severity="error" action={<Button color="inherit" onClick={() => {
@@ -96,7 +96,7 @@ export function LibraryScreen() {
         <ExerciseForm exercise={editing} groups={groups} onCancel={() => setEditing(undefined)} onSaved={() => {
           setEditing(undefined);
           state.refresh();
-          notify(editing ? 'Exercise updated.' : 'Exercise added.');
+          notify(editing ? 'Exercise updated' : 'Exercise added');
         }} />
       )}
       <ConfirmDialog

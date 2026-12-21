@@ -2,6 +2,7 @@ import { Alert, Box, Button, Skeleton, Stack } from '@mui/material';
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/shell/AppShell';
+import { useScrollReset } from './components/shell/useScrollReset';
 import { AccountScreen } from './features/account';
 import { LoginScreen, RegisterScreen, useAuth } from './features/auth';
 import { HistoryScreen, SessionDetailScreen, SessionEditScreen } from './features/history';
@@ -14,11 +15,12 @@ const StatsScreen = lazy(() => import('./features/stats').then(({ StatsScreen })
 
 export function App() {
   const { user, checking, checkError, retry } = useAuth();
+  useScrollReset();
   if (checking || checkError) {
     return (
       <Box component="main" sx={{ p: 3, maxWidth: 520, mx: 'auto', mt: 6 }}>
         {checking ? (
-          <Stack spacing={1} aria-label="Loading your account" aria-busy="true">
+          <Stack spacing={1} role="status" aria-label="Loading your account" aria-busy="true">
             <Skeleton width="55%" height={48} />
             <Skeleton height={40} />
             <Skeleton height={40} />

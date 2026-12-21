@@ -1,9 +1,8 @@
 import { Box } from '@mui/material';
-import { laneYellow } from '../../theme';
 
-export function PersonalBestMark({ label = 'Personal best' }: { label?: string }) {
+export function PersonalBestMark({ label = 'Personal record' }: { label?: string }) {
   return <Box component="abbr" title={label} sx={{
-    bgcolor: laneYellow, color: 'text.primary', px: 0.5, py: 0.125, fontSize: '0.75rem',
-    fontWeight: 700, fontVariantCaps: 'all-small-caps', letterSpacing: '0.02em', textDecoration: 'none',
+    display: 'inline-block', bgcolor: 'record.main', color: 'record.contrastText', px: 0.75, borderRadius: '6px',
+    fontSize: '0.75rem', fontWeight: 750, lineHeight: '20px', textDecoration: 'none',
   }}>PB</Box>;
 }

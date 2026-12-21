@@ -1,8 +1,9 @@
 import { Alert, Button, Skeleton, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../../api/client';
 import { getRoutine } from '../../../api/routines';
+import { BackLink } from '../../../components/BackLink';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { PageHeader } from '../../../components/PageHeader';
 import { pageWidth } from '../../../theme';
@@ -85,8 +86,8 @@ function WorkoutRoute({ storageKey, routineId }: { storageKey: string; routineId
         <Stack spacing={2}>
           <PageHeader title="Start workout" />
           {routineError ? <Alert severity="error" action={<Button color="inherit" onClick={() => { setRoutineError(''); setAttempt((value) => value + 1); }}>Retry</Button>}>{routineError}</Alert>
-            : <Stack aria-busy="true" aria-label="Loading routine"><Skeleton height={56} /><Skeleton height={100} /></Stack>}
-          <Button component={Link} to="/" sx={{ alignSelf: 'flex-start' }}>Back to Workout</Button>
+            : <Stack role="status" aria-busy="true" aria-label="Loading routine"><Skeleton height={56} /><Skeleton height={100} /></Stack>}
+          <BackLink to="/">Back to Workout</BackLink>
         </Stack>
       ) : home ? <WorkoutHome draft={draft} onStart={() => { if (draft) setConfirmEmpty(true); else startEmpty(); }} />
         : <WorkoutEditor draft={draft} onChange={changeDraft} onSaved={clearSaved} />}

@@ -9,6 +9,14 @@ export function clampRestSeconds(seconds: number) {
   return Math.min(maxRestSeconds, Math.max(0, seconds));
 }
 
+export function restSecondsLeft(endAt: number) {
+  return clampRestSeconds(Math.ceil((endAt - Date.now()) / 1000));
+}
+
+export function formatClock(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
 export interface WorkingSet {
   id: number;
   weight: string;

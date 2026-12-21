@@ -1,9 +1,7 @@
-import Add from '@mui/icons-material/Add';
-import ArrowDownward from '@mui/icons-material/ArrowDownward';
-import ArrowUpward from '@mui/icons-material/ArrowUpward';
-import Close from '@mui/icons-material/Close';
+import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { Alert, Box, Button, IconButton, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import type { FieldErrors } from '../../../api/client';
+import { surface } from '../../../theme';
 import { MuscleGroupTag } from '../../library/components/MuscleGroupTag';
 import { moveItem, routineLimit, type ExerciseDraft, type SetDraft } from '../routineDraft';
 
@@ -44,16 +42,16 @@ export function RoutineExerciseEditor({ entry, index, count, pending, errors, on
   }
 
   return (
-    <Stack component="section" aria-labelledby={titleId} spacing={1.5} sx={{ pt: 2, borderTop: 1, borderColor: 'divider' }}>
+    <Stack component="section" aria-labelledby={titleId} spacing={1.5} sx={{ ...surface, p: { xs: 1.5, sm: 2 } }}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-start" useFlexGap flexWrap="wrap" spacing={1}>
         <Stack direction="row" alignItems="center" useFlexGap flexWrap="wrap" spacing={1} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
           <Typography variant="h2" id={titleId}>{exercise.name}</Typography>
           <MuscleGroupTag name={exercise.muscleGroup.name} />
         </Stack>
         <Stack direction="row">
-          <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} up`} disabled={pending || index === 0} onClick={() => onMove(-1)}><ArrowUpward /></IconButton>
-          <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} down`} disabled={pending || index === count - 1} onClick={() => onMove(1)}><ArrowDownward /></IconButton>
-          <IconButton sx={touchTarget} aria-label={`Remove ${exercise.name}`} color="error" disabled={pending} onClick={onRemove}><Close /></IconButton>
+          <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} up`} disabled={pending || index === 0} onClick={() => onMove(-1)}><ArrowUp /></IconButton>
+          <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} down`} disabled={pending || index === count - 1} onClick={() => onMove(1)}><ArrowDown /></IconButton>
+          <IconButton sx={touchTarget} aria-label={`Remove ${exercise.name}`} color="error" disabled={pending} onClick={onRemove}><X /></IconButton>
         </Stack>
       </Stack>
       {(exercise.deleted || exerciseError) && <Alert severity="error">{exerciseError || 'This exercise is not available. Remove it to save this routine.'}</Alert>}
@@ -62,7 +60,7 @@ export function RoutineExerciseEditor({ entry, index, count, pending, errors, on
         slotProps={{ htmlInput: { inputMode: 'numeric' } }} sx={{ alignSelf: 'flex-start' }}
         onChange={(event) => onChange({ ...entry, restSeconds: event.target.value }, `${path}.restSeconds`)} />
       {errors[`${path}.sets`] && <Alert severity="error">{errors[`${path}.sets`]}</Alert>}
-      <TableContainer sx={{ bgcolor: 'background.paper' }}>
+      <TableContainer>
         <Table size="small" aria-label={`Target sets for ${exercise.name}`} sx={{ tableLayout: 'fixed', '& td, & th': { px: { xs: 0.5, sm: 1.5 } } }}>
           <TableHead>
             <TableRow>
@@ -78,9 +76,9 @@ export function RoutineExerciseEditor({ entry, index, count, pending, errors, on
                 <TableCell>{setInput(set, setIndex, 'targetReps')}</TableCell>
                 <TableCell sx={{ px: { xs: '0 !important', sm: undefined } }}>
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                    <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} set ${setIndex + 1} up`} disabled={pending || setIndex === 0} onClick={() => onChange({ ...entry, sets: moveItem(sets, setIndex, -1) })}><ArrowUpward fontSize="small" /></IconButton>
-                    <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} set ${setIndex + 1} down`} disabled={pending || setIndex === sets.length - 1} onClick={() => onChange({ ...entry, sets: moveItem(sets, setIndex, 1) })}><ArrowDownward fontSize="small" /></IconButton>
-                    <IconButton sx={touchTarget} aria-label={`Remove ${exercise.name} set ${setIndex + 1}`} color="error" disabled={pending || sets.length === 1} onClick={() => onChange({ ...entry, sets: sets.filter((_, position) => position !== setIndex) })}><Close fontSize="small" /></IconButton>
+                    <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} set ${setIndex + 1} up`} disabled={pending || setIndex === 0} onClick={() => onChange({ ...entry, sets: moveItem(sets, setIndex, -1) })}><ArrowUp /></IconButton>
+                    <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} set ${setIndex + 1} down`} disabled={pending || setIndex === sets.length - 1} onClick={() => onChange({ ...entry, sets: moveItem(sets, setIndex, 1) })}><ArrowDown /></IconButton>
+                    <IconButton sx={touchTarget} aria-label={`Remove ${exercise.name} set ${setIndex + 1}`} color="error" disabled={pending || sets.length === 1} onClick={() => onChange({ ...entry, sets: sets.filter((_, position) => position !== setIndex) })}><X /></IconButton>
                   </Box>
                 </TableCell>
               </TableRow>
@@ -88,7 +86,7 @@ export function RoutineExerciseEditor({ entry, index, count, pending, errors, on
           </TableBody>
         </Table>
       </TableContainer>
-      <Button sx={{ alignSelf: 'flex-start' }} startIcon={<Add />} disabled={pending || sets.length >= routineLimit} onClick={() => {
+      <Button sx={{ alignSelf: 'flex-start' }} startIcon={<Plus />} disabled={pending || sets.length >= routineLimit} onClick={() => {
         const previous = sets.at(-1);
         onChange({ ...entry, sets: [...sets, { targetWeight: previous?.targetWeight ?? '0', targetReps: previous?.targetReps ?? '', key: nextSetKey() }] });
       }}>Add set ({sets.length}/{routineLimit})</Button>

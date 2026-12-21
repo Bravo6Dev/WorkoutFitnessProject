@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../../api/client';
 import { deleteSession, type Session } from '../../../api/sessions';
 import { getRecords, type PersonalRecord } from '../../../api/stats';
+import { BackLink } from '../../../components/BackLink';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { PageHeader } from '../../../components/PageHeader';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
@@ -24,7 +25,7 @@ function SessionDetail({ id }: { id: string }) {
 
   return (
     <Stack spacing={2.5}>
-      <Button component={Link} to="/history" sx={{ alignSelf: 'flex-start' }}>Back to history</Button>
+      <BackLink to="/history">Back to history</BackLink>
       <PageHeader title={session?.name ?? 'Workout details'} description={session && formatDate(session.sessionDate)} />
       {session ? <SessionResults session={session} /> : <HistoryLoadState error={error} retry={retry} label="Loading workout" />}
     </Stack>
@@ -46,7 +47,7 @@ function SessionResults({ session }: { session: Session }) {
     setDeleteError('');
     try {
       await deleteSession(session.id);
-      notify('Workout deleted.');
+      notify('Workout deleted');
       navigate('/history', { replace: true });
     } catch (error) {
       setDeleteError(error instanceof ApiError ? error.message : 'Could not delete this workout. Try again.');
@@ -61,7 +62,7 @@ function SessionResults({ session }: { session: Session }) {
         <Button color="error" onClick={() => { setDeleteError(''); setConfirm(true); }}>Delete</Button>
       </Stack>
       <Typography color="text.secondary">
-        {formatNumber(session.setCount)} sets · {formatNumber(session.repCount)} reps · {formatKg(session.volume)} total volume
+        {formatNumber(session.setCount)} {session.setCount === 1 ? 'set' : 'sets'} · {formatNumber(session.repCount)} {session.repCount === 1 ? 'rep' : 'reps'} · {formatKg(session.volume)} total volume
       </Typography>
       {session.notes && <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{session.notes}</Typography>}
       {session.exercises.map(({ id, exercise, sets, volume }) => {
@@ -85,7 +86,7 @@ function SessionResults({ session }: { session: Session }) {
                     <TableCell component="th" scope="row">
                       <Stack direction="row" alignItems="center" gap={1}>
                         {set.position}
-                        {personalBests.has(set.id) && <PersonalBestMark label={`Personal best: ${personalBests.get(set.id)?.join(', ')}`} />}
+                        {personalBests.has(set.id) && <PersonalBestMark label={`Personal record: ${personalBests.get(set.id)?.join(', ')}`} />}
                       </Stack>
                     </TableCell>
                     <TableCell align="right">{formatNumber(set.weight)}</TableCell>

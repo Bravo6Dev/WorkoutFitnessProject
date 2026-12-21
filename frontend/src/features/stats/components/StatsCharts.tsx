@@ -1,4 +1,4 @@
-import { Box, MenuItem, Stack, TextField, Typography, useTheme } from '@mui/material';
+import { Box, MenuItem, Stack, TextField, Typography, useTheme, type Theme } from '@mui/material';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { axisClasses } from '@mui/x-charts/ChartsAxis';
 import { chartsGridClasses } from '@mui/x-charts/ChartsGrid';
@@ -6,17 +6,18 @@ import { LineChart } from '@mui/x-charts/LineChart';
 import { useState } from 'react';
 import type { Stats } from '../../../api/stats';
 import { EmptyState } from '../../../components/EmptyState';
+import { surface } from '../../../theme';
 import { formatDate, formatShortDate } from '../../../utils/dates';
 import { formatKg, formatNumber } from '../../../utils/formatNumber';
 
 const chartGrid = { display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' } };
-const chartSurface = { bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider', pt: 1.5 };
+const chartSurface = { ...surface, pt: 2 };
 const chartMargin = { left: 65, right: 24, top: 12, bottom: 36 };
-const chartSx = {
-  [`& .${chartsGridClasses.line}`]: { stroke: 'divider', strokeWidth: 1 },
-  [`& .${axisClasses.line}`]: { stroke: 'divider', strokeWidth: 1 },
-  [`& .${axisClasses.tickLabel}`]: { fill: 'text.secondary' },
-};
+const chartSx = ({ palette }: Theme) => ({
+  [`& .${chartsGridClasses.line}`]: { stroke: palette.divider, strokeWidth: 1 },
+  [`& .${axisClasses.line}`]: { stroke: palette.divider, strokeWidth: 1 },
+  [`& .${axisClasses.tickLabel}`]: { fill: palette.text.secondary },
+});
 
 export function WeeklyCharts({ weeks, hasWorkouts }: { weeks: Stats['weekly']; hasWorkouts: boolean }) {
   const { palette } = useTheme();
@@ -26,7 +27,7 @@ export function WeeklyCharts({ weeks, hasWorkouts }: { weeks: Stats['weekly']; h
     <Stack spacing={1}>
       <Box sx={chartGrid}>
         {([
-          { metric: 'sessions', title: 'Weekly sessions', format: formatNumber },
+          { metric: 'sessions', title: 'Weekly workouts', format: formatNumber },
           { metric: 'volume', title: 'Weekly volume (kg)', format: formatKg },
         ] as const).map(({ metric, title, format }) => (
           <Box key={metric} sx={chartSurface}>
@@ -68,7 +69,7 @@ export function ExerciseProgress({ exercises }: { exercises: Stats['exercises'] 
         ] as const).map(({ metric, title }) => (
           <Box key={metric} sx={chartSurface}>
             <Typography variant="h3" sx={{ px: 2 }}>{title}</Typography>
-            <LineChart title={`${selected.exercise.name}: ${title} by session date`} height={205} margin={chartMargin} grid={{ horizontal: true }} sx={chartSx} slotProps={{ legend: { hidden: true } }} skipAnimation
+            <LineChart title={`${selected.exercise.name}: ${title} by workout date`} height={205} margin={chartMargin} grid={{ horizontal: true }} sx={chartSx} slotProps={{ legend: { hidden: true } }} skipAnimation
               xAxis={[{ scaleType: 'point', disableTicks: true, data: points.map(({ sessionId }) => sessionId), valueFormatter: (sessionId, context) => {
                 const date = dates.get(sessionId);
                 if (!date) return '';

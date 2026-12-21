@@ -57,18 +57,19 @@ curl smoke checks of every endpoint you add/change, via http://localhost:8088/ap
 
 App URL: http://localhost:8088 (web). Postgres exposed on 5434 for local inspection.
 
-## Design (UI) — "athletics results sheet"
+## Design (UI): dark athletic minimalist
 
-Operate-mode product UI: standard MUI components and navigation; the world contributes only type, palette, density and one signature move. Tokens live in `frontend/src/theme/` and nowhere else (no hard-coded colors in components).
+Operate-mode product UI on re-themed MUI. Full system: [DESIGN.md](DESIGN.md). Decisions: [ADR 0002](docs/adr/0002-dark-athletic-redesign.md), [ADR 0003](docs/adr/0003-bundled-exercise-imagery.md). Tokens live in `frontend/src/theme/` and nowhere else (no hard-coded colors in components).
 
-- Ground: cool white "results paper" (`#F7F8FA` page, `#FFFFFF` surfaces); one tonal neutral ramp (slate, e.g. 50–900) is the only neutral scale. Ink near-black `#14171C`; secondary text from the ramp with ≥4.5:1 contrast.
-- Shell: deep "Berlin track blue" `#1B3F8F` (primary) for the app bar / navigation rail; white text on it. Primary buttons use it.
-- Lane yellow `#F5C400` (with dark ink text on it) is reserved for: personal-record "PB" marks and the rest-timer timing board. Never decoration.
-- Muscle groups each own one muted ink (defined in theme as a map) used only for small tags/chips.
-- State colors: error red, success green, warning amber — only where they carry meaning; never color as the only signal (pair with icon/text).
-- Type: one workhorse sans ("Inter Tight" or system-ui stack via @fontsource — self-hosted, no Google Fonts CDN). Fixed rem scale ratio ~1.2. **All numbers use tabular lining figures** (`font-variant-numeric: tabular-nums`). Column heads in small uppercase with slight letter-spacing (results-sheet style).
-- Data presented as results-sheet tables/lists: 1px hairline row rules, dense but ≥44px touch targets on phone. Avoid card grids of icon+heading+text; no nested cards; no gradient text, no glassmorphism, no colored thick left borders, no eyebrow labels above headings, no emoji as icons (use @mui/icons-material).
-- Layout: phone-first. Phone: top app bar + bottom navigation (Workout, Library, Routines, History, Stats; Account in app bar menu). ≥900px: permanent left navigation rail in track blue.
-- Signature move: the rest timer is a trackside timing board — sticky bar on the live workout screen, huge tabular seconds on lane yellow/ink, -15s/+15s, skip; when it reaches zero it holds a "Rest done" state (and in-app Snackbar/Alert) until the user acknowledges it.
+- Dark only. Three tonal steps: ground `#0D0F12` (`background.default`), surface `#171A1F` (`background.paper`), raised `#20242B` (`background.raised`). Text `#F5F7FA`, secondary `#9CA3AF`, hairlines `#2A2E35`, control outlines `#6B7280`.
+- Lime `#C4F948` (`primary.main`, dark ink on it) means action or progress: the primary button, active navigation, completed sets, progress and chart data, focus, the rest timer. Never decoration. One lime button per view region.
+- Gold `#F5B83D` (`record.main`) marks personal records only.
+- Muscle groups use neutral tags. Semantic colors always come with an icon or text; color is never the only signal.
+- Type: Inter (self-hosted via `@fontsource-variable/inter`), fixed rem sizes from the theme, tabular figures everywhere, sentence case everywhere.
+- Containers use the `surface` token (surface color, 16px radius, no border or shadow). Controls and set rows are 12px, tags are pills, rows inside a surface are square with hairlines between them. No nested surfaces, card grids, gradients, glass, glows or eyebrow labels.
+- Icons: `lucide-react` only, 1.75 stroke, 20px inline and 24px in navigation (sizes come from the theme). No emoji icons.
+- Layout: phone-first, 8px spacing, touch targets ≥44px. Phone: bottom navigation (Workout, Library, Routines, History, Stats) with Account in the page header menu. ≥900px: slim 88px left rail. Anything fixed to the bottom offsets by `dockHeight`.
+- A running workout stays reachable from every tab through the resume bar.
+- Motion is brief feedback (≤240ms, ease-out) and is removed under `prefers-reduced-motion`.
+- UI copy says "workout", never "session"; "personal record" in full, "PB" only on the badge. Terms: [GLOSSARY.md](GLOSSARY.md).
 - Every form: required fields marked, field-level errors from API `fields`, disabled+loading submit, success Snackbar. Every list: skeleton loading, error state with retry, empty state that tells the user what to do next. Deletions behind a ConfirmDialog.
-- Theme browser surfaces: focus-visible rings in primary, `::selection` tint, scrollbar color.

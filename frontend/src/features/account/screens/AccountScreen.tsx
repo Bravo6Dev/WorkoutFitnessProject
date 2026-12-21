@@ -1,5 +1,5 @@
 import { Button, Divider, Stack } from '@mui/material';
-import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
+import { LogOut } from 'lucide-react';
 import { PageHeader } from '../../../components/PageHeader';
 import { useAuth } from '../../auth';
 import { PasswordForm } from '../components/PasswordForm';
@@ -17,7 +17,7 @@ export function AccountScreen() {
         <PasswordForm />
         <Button
           variant="outlined"
-          startIcon={<LogoutOutlined />}
+          startIcon={<LogOut />}
           loading={signingOut}
           onClick={() => void signOut()}
           sx={{ alignSelf: { xs: 'stretch', sm: 'flex-start' } }}

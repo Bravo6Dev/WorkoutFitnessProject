@@ -5,11 +5,11 @@ Workout Log & Fitness Tracker is a web application for planning workouts, record
 ## Features
 
 - **Accounts:** Register with a local phone number, sign in and out, and change your name or password.
-- **Exercise library:** Search and filter shared and personal exercises. Shared exercises are read-only. Removing a personal exercise used in saved sessions preserves its history; routine references block deletion.
+- **Exercise library:** Search and filter shared and personal exercises. Shared exercises are read-only. Removing a personal exercise used in saved workouts preserves its history; routine references block deletion.
 - **Routines:** Create, edit, reorder, and delete templates with target weights, reps, and per-exercise rest durations.
 - **Workouts:** Start from scratch or from a routine, mark actual sets complete, and use the rest timer. Finishing saves only completed sets; canceling discards the workout.
-- **History:** View saved sessions newest first, edit them, or delete them after confirmation.
-- **Statistics:** Review period totals, weekly charts, progress by exercise, and all-time best weight, reps, and set volume.
+- **History:** View saved workouts newest first, edit them, or delete them after confirmation.
+- **Statistics:** Review period totals, weekly charts, progress by exercise, and all-time personal records for weight, reps, and set volume.
 
 ## Stack
 

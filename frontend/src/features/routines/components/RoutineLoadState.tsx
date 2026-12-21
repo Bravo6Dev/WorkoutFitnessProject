@@ -6,7 +6,7 @@ export function RoutineLoadState({ error, retry }: { error?: string; retry: () =
   }
 
   return (
-    <Stack spacing={1} aria-label="Loading routines" aria-busy="true">
+    <Stack spacing={1} role="status" aria-label="Loading routines" aria-busy="true">
       <Skeleton variant="rectangular" height={44} />
       <Skeleton variant="rectangular" height={52} />
       <Skeleton variant="rectangular" height={52} />

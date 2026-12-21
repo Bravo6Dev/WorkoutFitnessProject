@@ -11,7 +11,7 @@ type Props = ReturnType<typeof useExerciseSearch> & {
 export function ExerciseResults({ results, refresh, emptyMessage, children }: Props) {
   if (!results) {
     return (
-      <Stack spacing={0.5} aria-label="Loading exercises" aria-busy="true">
+      <Stack spacing={0.5} role="status" aria-label="Loading exercises" aria-busy="true">
         {[1, 2, 3, 4].map((row) => <Skeleton key={row} height={48} />)}
       </Stack>
     );

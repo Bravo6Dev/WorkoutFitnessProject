@@ -15,7 +15,7 @@ export function HistoryScreen() {
     <Stack spacing={2.5}>
       <PageHeader title="History" />
       {!sessions ? <HistoryLoadState error={error} retry={retry} label="Loading workout history" /> : sessions.length === 0 ? (
-        <EmptyState message="No workouts saved yet" action={<Button component={RouterLink} to="/workout" variant="contained">Start a workout</Button>} />
+        <EmptyState message="No workouts saved yet." action={<Button component={RouterLink} to="/workout" variant="contained">Start a workout</Button>} />
       ) : (
         <TableContainer sx={{ bgcolor: 'background.paper' }}>
           <Table role="table" size="small" aria-label="Saved workouts" sx={{ display: { xs: 'block', sm: 'table' } }}>
@@ -33,8 +33,8 @@ export function HistoryScreen() {
                   display: { xs: 'grid', sm: 'table-row' },
                   gridTemplateColumns: '3.25rem 4.5rem minmax(7rem, 8rem)', justifyContent: 'space-between', alignItems: 'baseline',
                   px: { xs: 1.5, sm: 0 }, py: { xs: 1, sm: 0 },
-                  borderBottom: { xs: '1px solid', sm: 0 }, borderBottomColor: { xs: 'divider' },
-                  '& > .MuiTableCell-root': { display: { xs: 'block', sm: 'table-cell' }, height: { xs: 'auto', sm: 44 }, borderBottom: { xs: 0, sm: 1 }, borderColor: 'divider', p: { xs: 0, sm: 1 } },
+                  borderBottom: { xs: '1px solid', sm: 0 }, borderBottomColor: { xs: 'divider' }, '&:last-of-type': { borderBottom: 0 },
+                  '& > .MuiTableCell-root': { display: { xs: 'block', sm: 'table-cell' }, height: { xs: 'auto', sm: 44 }, borderBottomWidth: { xs: 0, sm: 1 }, p: { xs: 0, sm: 1 } },
                 }}>
                   <TableCell role="cell" sx={{ color: 'text.secondary', whiteSpace: 'nowrap', width: { sm: '12%' } }}>
                     <Box component="time" dateTime={session.sessionDate}>{formatShortDate(session.sessionDate)}</Box>

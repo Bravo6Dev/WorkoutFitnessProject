@@ -3,9 +3,11 @@ import { Alert, Button, Stack, Table, TableBody, TableCell, TableContainer, Tabl
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../../api/client';
 import { deleteRoutine, type Routine } from '../../../api/routines';
+import { BackLink } from '../../../components/BackLink';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { PageHeader } from '../../../components/PageHeader';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
+import { useDocumentTitle } from '../../../components/useDocumentTitle';
 import { MuscleGroupTag } from '../../library/components/MuscleGroupTag';
 import { RoutineLoadState } from '../components/RoutineLoadState';
 import { useRoutine } from '../hooks/useRoutineQuery';
@@ -30,7 +32,7 @@ function RoutineDetail({ routine }: { routine: Routine }) {
     setError('');
     try {
       await deleteRoutine(routine.id);
-      notify('Routine deleted.');
+      notify('Routine deleted');
       navigate('/routines', { replace: true });
     } catch (failure) {
       setError(failure instanceof ApiError ? failure.message : 'Could not delete the routine. Try again.');
@@ -42,7 +44,7 @@ function RoutineDetail({ routine }: { routine: Routine }) {
 
   return (
     <Stack spacing={2.5} sx={{ overflowWrap: 'anywhere' }}>
-      <Button component={Link} to="/routines" sx={{ alignSelf: 'flex-start' }}>Back to routines</Button>
+      <BackLink to="/routines">Back to routines</BackLink>
       <PageHeader title={routine.name} description={routine.description ?? undefined} />
       <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
         <Button component={Link} to={`/workout?routineId=${routine.id}`} variant="contained">Start workout</Button>
@@ -84,9 +86,10 @@ function RoutineDetail({ routine }: { routine: Routine }) {
 
 function LoadedRoutineDetail({ id }: { id: string }) {
   const { data, error, retry } = useRoutine(id);
+  useDocumentTitle(data ? undefined : 'Routine');
   return data ? <RoutineDetail routine={data} /> : (
     <Stack spacing={2.5}>
-      <Button component={Link} to="/routines" sx={{ alignSelf: 'flex-start' }}>Back to routines</Button>
+      <BackLink to="/routines">Back to routines</BackLink>
       <RoutineLoadState error={error} retry={retry} />
     </Stack>
   );

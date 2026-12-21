@@ -1,4 +1,4 @@
-import { apiRequest } from './client';
+import { ApiError, apiRequest } from './client';
 import type { MuscleGroup } from './muscleGroups';
 
 interface SetInput {
@@ -35,6 +35,11 @@ export type SessionSummary = Pick<Session, 'id' | 'name' | 'sessionDate' | 'note
   exerciseCount: number;
 };
 
+// The API calls a saved workout a session; people only ever see "workout".
+function nameNotFound(error: unknown): never {
+  throw error instanceof ApiError && error.status === 404 ? new ApiError(404, 'Workout not found.') : error;
+}
+
 export function listSessions(signal?: AbortSignal) {
   return apiRequest<SessionSummary[]>('/sessions', { signal });
 }
@@ -44,13 +49,13 @@ export function saveSession(body: SessionInput) {
 }
 
 export function getSession(id: string, signal?: AbortSignal) {
-  return apiRequest<Session>(`/sessions/${encodeURIComponent(id)}`, { signal });
+  return apiRequest<Session>(`/sessions/${encodeURIComponent(id)}`, { signal }).catch(nameNotFound);
 }
 
 export function updateSession(id: number, body: SessionInput) {
-  return apiRequest<Session>(`/sessions/${id}`, { method: 'PUT', body });
+  return apiRequest<Session>(`/sessions/${id}`, { method: 'PUT', body }).catch(nameNotFound);
 }
 
 export function deleteSession(id: number) {
-  return apiRequest<void>(`/sessions/${id}`, { method: 'DELETE' });
+  return apiRequest<void>(`/sessions/${id}`, { method: 'DELETE' }).catch(nameNotFound);
 }

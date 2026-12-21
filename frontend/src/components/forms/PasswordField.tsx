@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { IconButton, InputAdornment, TextField, type TextFieldProps } from '@mui/material';
-import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
-import VisibilityOffOutlined from '@mui/icons-material/VisibilityOffOutlined';
+import { Eye, EyeOff } from 'lucide-react';
 
 export function PasswordField(props: TextFieldProps) {
   const [visible, setVisible] = useState(false);
@@ -22,7 +21,7 @@ export function PasswordField(props: TextFieldProps) {
                 onClick={() => setVisible((previous) => !previous)}
                 sx={{ width: 44, height: 44 }}
               >
-                {visible ? <VisibilityOffOutlined /> : <VisibilityOutlined />}
+                {visible ? <EyeOff /> : <Eye />}
               </IconButton>
             </InputAdornment>
           ),

@@ -1,9 +1,8 @@
-import Close from '@mui/icons-material/Close';
-import DeleteOutline from '@mui/icons-material/DeleteOutline';
+import { Trash2, X } from 'lucide-react';
 import { Alert, Box, Button, Checkbox, IconButton, InputAdornment, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import type { FieldErrors } from '../../../api/client';
 import { SetFields } from '../../../components/session/SetFields';
-import { touchTarget } from '../../../theme';
+import { surface, touchTarget } from '../../../theme';
 import { maxEntries } from '../../../utils/sessionInput';
 import { MuscleGroupTag } from '../../library';
 import { clampRestSeconds, restError, type WorkingExercise, type WorkingSet } from '../workoutDraft';
@@ -27,14 +26,14 @@ export function WorkoutExercise({ exercise, disabled, fields, onRest, onSet, onD
   const durationError = restError(exercise.restSeconds);
   const restId = `rest-${exercise.id}`;
   return (
-    <Box component="section" aria-labelledby={`exercise-${exercise.id}`} sx={{ bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider', p: { xs: 1, sm: 2 } }}>
+    <Box component="section" aria-labelledby={`exercise-${exercise.id}`} sx={{ ...surface, p: { xs: 1, sm: 2 } }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ mb: 1 }}>
         <Stack direction="row" useFlexGap flexWrap="wrap" alignItems="center" gap={1} sx={{ minWidth: 0 }}>
           <Typography variant="h2" id={`exercise-${exercise.id}`} sx={{ overflowWrap: 'anywhere' }}>{exercise.name}</Typography>
           <MuscleGroupTag name={exercise.muscleGroup.name} />
         </Stack>
         <IconButton color="error" disabled={disabled} onClick={onRemove} aria-label={`Remove exercise: ${exercise.name}`} sx={{ ...touch, flexShrink: 0 }}>
-          <DeleteOutline fontSize="small" />
+          <Trash2 />
         </IconButton>
       </Stack>
       <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 1 }}>
@@ -78,7 +77,7 @@ export function WorkoutExercise({ exercise, disabled, fields, onRest, onSet, onD
                   onChange={(field, value) => onSet(set.id, field, value)} />
                 <TableCell align="center"><Checkbox checked={set.done} disabled={disabled} sx={touch} onChange={() => onDone(set)}
                   slotProps={{ input: { 'aria-label': `${exercise.name} set ${index + 1} done` } }} /></TableCell>
-                <TableCell align="center"><IconButton sx={touch} disabled={disabled} aria-label={`Remove ${exercise.name} set ${index + 1}`} onClick={() => onRemoveSet(set.id)}><Close fontSize="small" /></IconButton></TableCell>
+                <TableCell align="center"><IconButton sx={touch} disabled={disabled} aria-label={`Remove ${exercise.name} set ${index + 1}`} onClick={() => onRemoveSet(set.id)}><X /></IconButton></TableCell>
               </TableRow>;
             })}
           </TableBody>

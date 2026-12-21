@@ -1,11 +1,9 @@
-import { Box, List, ListItemButton, ListItemIcon, ListItemText, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { Box, ButtonBase } from '@mui/material';
 import { Link, useLocation } from 'react-router-dom';
-import { productName } from '../../product';
-import { accountDestination, mainDestinations } from './destinations';
+import { accountDestination, ariaCurrent, mainDestinations } from './destinations';
 
 export function DesktopNav() {
-  const pathname = useLocation().pathname.replace(/\/$/, '') || '/workout';
+  const { pathname } = useLocation();
   return (
     <Box
       component="nav"
@@ -13,40 +11,41 @@ export function DesktopNav() {
       sx={{
         display: { xs: 'none', md: 'flex' },
         flexDirection: 'column',
+        gap: 0.5,
         position: 'sticky',
         top: 0,
         height: '100dvh',
         overflowY: 'auto',
-        bgcolor: 'primary.main',
-        color: 'primary.contrastText',
-        py: 3,
+        bgcolor: 'background.paper',
+        p: 1.5,
       }}
     >
-      <Typography variant="h3" component="p" sx={{ px: 3, pb: 2.5, maxWidth: '18ch' }}>{productName}</Typography>
-      <List disablePadding sx={{ px: 1.5 }}>
-        {[...mainDestinations, accountDestination].map(({ path, title, icon: Icon }) => (
-          <ListItemButton
-            key={path}
-            component={Link}
-            to={path}
-            aria-current={path === pathname ? 'page' : undefined}
-            sx={(theme) => {
-              const foreground = theme.palette.primary.contrastText;
-              return {
-                minHeight: 48,
-                borderRadius: 1,
-                '&:hover': { bgcolor: alpha(foreground, 0.1) },
-                '&[aria-current="page"]': { bgcolor: alpha(foreground, 0.17) },
-                '&[aria-current="page"] .MuiTypography-root': { fontWeight: 700 },
-                '&.Mui-focusVisible': { outlineColor: foreground, outlineOffset: -3 },
-              };
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}><Icon fontSize="small" /></ListItemIcon>
-            <ListItemText primary={title} />
-          </ListItemButton>
-        ))}
-      </List>
+      {[...mainDestinations, accountDestination].map(({ path, title, icon: Icon }) => (
+        <ButtonBase
+          key={path}
+          component={Link}
+          to={path}
+          aria-current={ariaCurrent(path, pathname)}
+          sx={{
+            flexDirection: 'column',
+            flexShrink: 0,
+            gap: 0.5,
+            minHeight: 60,
+            borderRadius: 1,
+            color: 'text.secondary',
+            fontSize: '0.75rem',
+            fontWeight: 550,
+            transition: 'color 160ms, background-color 160ms',
+            '&:hover': { color: 'text.primary' },
+            '&[aria-current]': { color: 'primary.main', bgcolor: 'background.raised', fontWeight: 700 },
+            '&:last-of-type': { mt: 'auto' },
+            '& .lucide': { width: 24, height: 24 },
+          }}
+        >
+          <Icon aria-hidden />
+          {title}
+        </ButtonBase>
+      ))}
     </Box>
   );
 }

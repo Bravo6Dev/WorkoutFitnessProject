@@ -1,9 +1,8 @@
-import ArrowDownward from '@mui/icons-material/ArrowDownward';
-import ArrowUpward from '@mui/icons-material/ArrowUpward';
-import Close from '@mui/icons-material/Close';
+import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { Alert, Box, Button, IconButton, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import type { FieldErrors } from '../../../api/client';
 import { SetFields } from '../../../components/session/SetFields';
+import { surface } from '../../../theme';
 import { maxEntries } from '../../../utils/sessionInput';
 import { moveItem, type SessionExerciseDraft } from '../utils/sessionDraft';
 import { SessionExerciseTitle } from './SessionExerciseTitle';
@@ -20,10 +19,10 @@ function OrderButtons({ label, index, count, disabled, onMove }: {
   return (
     <>
       <IconButton sx={touch} disabled={disabled || index === 0} aria-label={`Move ${label} up`} onClick={() => onMove(-1)}>
-        <ArrowUpward fontSize="small" />
+        <ArrowUp />
       </IconButton>
       <IconButton sx={touch} disabled={disabled || index === count - 1} aria-label={`Move ${label} down`} onClick={() => onMove(1)}>
-        <ArrowDownward fontSize="small" />
+        <ArrowDown />
       </IconButton>
     </>
   );
@@ -46,7 +45,7 @@ export function SessionExerciseEditor({ exercise, index, count, fields, disabled
   const atLimit = exercise.sets.length >= maxEntries;
 
   return (
-    <Box component="section" aria-labelledby={headingId} sx={{ minWidth: 0, bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider', p: { xs: 1, sm: 2 } }}>
+    <Box component="section" aria-labelledby={headingId} sx={{ minWidth: 0, ...surface, p: { xs: 1, sm: 2 } }}>
       <Stack direction="row" useFlexGap flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={1}>
         <SessionExerciseTitle exercise={exercise} headingId={headingId} />
         <Stack direction="row" useFlexGap flexWrap="wrap" alignItems="center">
@@ -78,7 +77,7 @@ export function SessionExerciseEditor({ exercise, index, count, fields, disabled
                     <OrderButtons label={label} index={setIndex} count={exercise.sets.length} disabled={disabled}
                       onMove={(offset) => onChange(moveItem(exercise.sets, setIndex, offset))} />
                     <IconButton sx={touch} disabled={disabled || exercise.sets.length <= 1} aria-label={`Remove ${label}`} onClick={() => onRemoveSet(set.id)}>
-                      <Close fontSize="small" />
+                      <X />
                     </IconButton>
                   </TableCell>
                 </TableRow>

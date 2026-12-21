@@ -35,7 +35,7 @@ export function PasswordForm() {
         onSubmit={(event) => void form.submit(event, validate, async (values) => {
           await changePassword(values);
           form.setValues(initialValues);
-          notify('Password changed.');
+          notify('Password changed');
         })}
       >
         {form.message && <Alert severity="error" sx={{ alignSelf: 'stretch' }}>{form.message}</Alert>}

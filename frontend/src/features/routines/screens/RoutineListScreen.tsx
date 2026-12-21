@@ -1,4 +1,4 @@
-import Add from '@mui/icons-material/Add';
+import { Plus } from 'lucide-react';
 import { Box, Button, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '../../../components/EmptyState';
@@ -13,7 +13,7 @@ export function RoutineListScreen() {
     <Stack spacing={2.5}>
       <PageHeader title="Routines" />
       <Box>
-        <Button component={Link} to="/routines/new" variant="contained" startIcon={<Add />}>Create routine</Button>
+        <Button component={Link} to="/routines/new" variant="contained" startIcon={<Plus />}>Create routine</Button>
       </Box>
       {!data ? <RoutineLoadState error={error} retry={retry} /> : data.length === 0 ? (
         <EmptyState message="No routines yet. Choose Create routine to plan your exercises and target sets." />

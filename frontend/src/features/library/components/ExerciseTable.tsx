@@ -1,8 +1,7 @@
-import DeleteOutline from '@mui/icons-material/DeleteOutline';
-import EditOutlined from '@mui/icons-material/EditOutlined';
-import LockOutlined from '@mui/icons-material/LockOutlined';
+import { Lock, Pencil, Trash2 } from 'lucide-react';
 import { Box, IconButton, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from '@mui/material';
 import type { Exercise } from '../../../api/exercises';
+import { surface } from '../../../theme';
 import { MuscleGroupTag } from './MuscleGroupTag';
 
 interface Props {
@@ -16,16 +15,16 @@ const desktopCell = { display: { xs: 'none', md: 'table-cell' } };
 
 function Source({ exercise }: { exercise: Exercise }) {
   return (
-    <Stack direction="row" spacing={0.5} alignItems="center">
-      {exercise.isSystem && <LockOutlined fontSize="inherit" />}
-      <Typography variant="body2" color="text.secondary">{exercise.isSystem ? 'System' : 'Mine'}</Typography>
+    <Stack direction="row" spacing={0.5} alignItems="center" sx={{ color: 'text.secondary', '& .lucide': { width: 16, height: 16 } }}>
+      {exercise.isSystem && <Lock aria-hidden />}
+      <Typography variant="body2" color="text.secondary">{exercise.isSystem ? 'Shared' : 'Personal'}</Typography>
     </Stack>
   );
 }
 
 export function ExerciseTable({ items, canEdit, onEdit, onDelete }: Props) {
   return (
-    <Table size="small" aria-label="Exercises" sx={{ bgcolor: 'background.paper', tableLayout: 'fixed' }}>
+    <Table size="small" aria-label="Exercises" sx={{ ...surface, tableLayout: 'fixed' }}>
       <TableHead>
         <TableRow>
           <TableCell scope="col">Exercise</TableCell>
@@ -59,13 +58,13 @@ export function ExerciseTable({ items, canEdit, onEdit, onDelete }: Props) {
                   <Tooltip title="Edit">
                     <span>
                       <IconButton disabled={!canEdit} aria-label={`Edit ${exercise.name}`} onClick={() => onEdit(exercise)} sx={{ width: 44, height: 44 }}>
-                        <EditOutlined fontSize="small" />
+                        <Pencil />
                       </IconButton>
                     </span>
                   </Tooltip>
                   <Tooltip title="Delete">
                     <IconButton aria-label={`Delete ${exercise.name}`} onClick={() => onDelete(exercise)} sx={{ width: 44, height: 44 }}>
-                      <DeleteOutline fontSize="small" />
+                      <Trash2 />
                     </IconButton>
                   </Tooltip>
                 </Box>

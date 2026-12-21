@@ -3,7 +3,9 @@ import { useCallback, useState, type FormEvent } from 'react';
 import { getRecords, getStats, type DateRange, type Stats } from '../../../api/stats';
 import { PageHeader } from '../../../components/PageHeader';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
+import { useErrorFocus } from '../../../components/forms/useErrorFocus';
 import { formatDateRange } from '../../../utils/dates';
+import { surface } from '../../../theme';
 import { formatKg, formatNumber } from '../../../utils/formatNumber';
 import { localToday } from '../../../utils/sessionInput';
 import { RecordsTable } from '../components/RecordsTable';
@@ -29,6 +31,7 @@ export function StatsScreen() {
   const [draft, setDraft] = useState(custom);
   const [fields, setFields] = useState<ReturnType<typeof validateRange>>({});
   const notify = useSnackbar();
+  const focusError = useErrorFocus(false);
   const range = period === 'custom' ? custom : period === 'all' ? undefined : lastDays(period, today);
   const from = range?.from;
   const to = range?.to;
@@ -50,9 +53,12 @@ export function StatsScreen() {
     event.preventDefault();
     const errors = validateRange(draft, today);
     setFields(errors);
-    if (Object.keys(errors).length) return;
+    if (Object.keys(errors).length) {
+      focusError(event.currentTarget);
+      return;
+    }
     setCustom(draft);
-    notify('Date range applied.');
+    notify('Date range applied');
   }
 
   return (
@@ -113,19 +119,19 @@ export function StatsScreen() {
 
 function TotalsStrip({ totals }: { totals: Stats['totals'] }) {
   const entries = [
-    ['Sessions', formatNumber(totals.sessions)], ['Sets', formatNumber(totals.sets)],
+    ['Workouts', formatNumber(totals.sessions)], ['Sets', formatNumber(totals.sets)],
     ['Reps', formatNumber(totals.reps)], ['Volume', formatKg(totals.volume)],
   ];
 
   return (
     <Box component="dl" aria-label="Period totals" sx={{
       display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))' },
-      bgcolor: 'background.paper', m: 0, borderTop: 1, borderColor: 'divider',
+      ...surface, m: 0, py: 1,
     }}>
       {entries.map(([title, value]) => (
-        <Box key={title} sx={{ px: 2, py: 1, borderBottom: 1, borderColor: 'divider' }}>
-          <Typography component="dt" variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '0.06em' }}>{title}</Typography>
-          <Typography component="dd" variant="body1" fontWeight={700} sx={{ m: 0, overflowWrap: 'anywhere' }}>{value}</Typography>
+        <Box key={title} sx={{ px: 2, py: 1 }}>
+          <Typography component="dt" variant="caption" color="text.secondary">{title}</Typography>
+          <Typography component="dd" variant="h2" sx={{ m: 0, overflowWrap: 'anywhere' }}>{value}</Typography>
         </Box>
       ))}
     </Box>

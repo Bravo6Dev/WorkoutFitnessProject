@@ -21,7 +21,7 @@ export function ProfileForm({ user }: { user: User }) {
           const account = await updateName(trimName(name));
           updateUser(account);
           form.setValues({ name: account.name });
-          notify('Name updated.');
+          notify('Name updated');
         })}
       >
         {form.message && <Alert severity="error" sx={{ alignSelf: 'stretch' }}>{form.message}</Alert>}
