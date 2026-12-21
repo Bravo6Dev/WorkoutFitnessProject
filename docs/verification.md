@@ -25,6 +25,23 @@ API smoke checks run with curl against the running Docker stack on 2026-12-06 (W
 - Build gates: frontend `npm run build` (tsc + vite) and `npm run lint` pass; `php -l` passes for all PHP files in the api container.
 - Not done: no automated test suite (by decision), no load/concurrency test, no cross-browser run in Edge/Firefox, no screen-reader audit.
 
+## MVC backend restructure (spec 001)
+
+Verified on 2026-12-21 against the Docker stack built from the `mvc-backend` branch.
+
+- A curl baseline of 194 requests, covering every route with valid, 400, 401, 403, 404, 409 and 422 cases, was recorded before any code change. It was re-run after each converted area and at the end. The final diff differs only in the three literal `+5` exercise-id cases (GET 200 → 404; PUT and DELETE 403 → 404), as spec 001 expects.
+- With the database stopped, an unknown route returns 404 and login returns 503 with the generic message. An unknown controller class returns the generic 500.
+- A failed routine save leaves the routine list unchanged. Editing a session that contains a soft-deleted exercise succeeds. Adding a soft-deleted exercise to another session, or to a new one, returns 422 and leaves the existing session unchanged.
+- After a password change the old password returns 401, and a logged-out token returns 401.
+- Gates: `docker compose up -d --build` and `ps` show db, api and web up; `php -l` passes for all 38 PHP files in the api container; frontend `npm run build` and `npm run lint` pass.
+
+### Preserved quirks (follow-ups)
+
+- For a missing record and malformed JSON, `PUT /api/sessions/{id}` returns 400 and `PUT /api/routines/{id}` returns 404. This order was kept deliberately under the spec's Resolved Decisions.
+- Through the web proxy, URL-encoded exercise IDs such as `%2B5` and `%205` already returned 404 before the restructure. Only the literal `+5` changed from 200/403 to 404.
+- The `muscleGroupId` query filter on `GET /api/exercises` still accepts a leading plus or surrounding whitespace after URL decoding. The strict ID rule applies to path parameters.
+- For an authenticated `PUT /api/exercises/{id}`, a missing exercise returns 404 and a shared exercise returns 403 before the body is read, even if the JSON is malformed.
+
 ## Known limitations
 
 - In-progress workouts are stored in browser `localStorage` until finished, so they are per-device.

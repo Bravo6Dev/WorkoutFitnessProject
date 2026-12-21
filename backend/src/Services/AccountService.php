@@ -2,19 +2,22 @@
 
 declare(strict_types=1);
 
-namespace App\Account;
+namespace App\Services;
 
-use App\Auth\TokenAuth;
 use App\Http\ApiException;
 use App\Http\Validator;
+use App\Models\TokenModel;
+use App\Models\UserModel;
 use PDO;
-use Throwable;
 
 final class AccountService
 {
+    use Transactional;
+
     public function __construct(
         private readonly PDO $db,
-        private readonly TokenAuth $auth,
+        private readonly UserModel $users,
+        private readonly TokenModel $tokens,
     ) {
     }
 
@@ -30,31 +33,16 @@ final class AccountService
         $validator->throwIfInvalid();
 
         $hash = self::passwordHash($password);
-        $this->db->beginTransaction();
-        try {
-            $statement = $this->db->prepare('
-                INSERT INTO users (name, phone, password_hash)
-                VALUES (?, ?, ?)
-                ON CONFLICT (phone) DO NOTHING
-                RETURNING id, name, phone
-            ');
-            $statement->execute([$name, $phone, $hash]);
-            $user = $statement->fetch();
+        return $this->transaction(function () use ($name, $phone, $hash): array {
+            $user = $this->users->insert($name, $phone, $hash);
 
             if ($user === false) {
                 $message = 'This phone number is already registered.';
                 throw new ApiException(409, 'conflict', $message, ['phone' => $message]);
             }
 
-            $token = $this->auth->issue($user['id']);
-            $this->db->commit();
-            return ['token' => $token, 'user' => $user];
-        } catch (Throwable $error) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            throw $error;
-        }
+            return [$this->issueToken($user['id']), $user];
+        });
     }
 
     public function login(array $input): array
@@ -69,9 +57,7 @@ final class AccountService
             throw $invalid;
         }
 
-        $statement = $this->db->prepare('SELECT id, name, phone, password_hash FROM users WHERE phone = ?');
-        $statement->execute([$phone]);
-        $user = $statement->fetch();
+        $user = $this->users->findByPhone($phone);
         // Verify a dummy bcrypt hash for missing accounts to avoid a fast lookup path.
         $hash = $user['password_hash'] ?? '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
         if (!self::verifyPassword($password, $hash) || $user === false) {
@@ -79,7 +65,15 @@ final class AccountService
         }
 
         unset($user['password_hash']);
-        return ['token' => $this->auth->issue($user['id']), 'user' => $user];
+        return [$this->issueToken($user['id']), $user];
+    }
+
+    private function issueToken(int $userId): string
+    {
+        $token = bin2hex(random_bytes(32));
+        $this->tokens->insert($userId, hash('sha256', $token));
+
+        return $token;
     }
 
     public function updateName(int $userId, array $input): array
@@ -88,13 +82,7 @@ final class AccountService
         $name = $validator->string($input['name'] ?? null, 'name', 2, 100);
         $validator->throwIfInvalid();
 
-        $statement = $this->db->prepare('
-            UPDATE users SET name = ?, updated_at = now() WHERE id = ?
-            RETURNING id, name, phone
-        ');
-        $statement->execute([$name, $userId]);
-
-        $user = $statement->fetch();
+        $user = $this->users->updateName($userId, $name);
         if ($user === false) {
             throw ApiException::unauthorized();
         }
@@ -109,9 +97,7 @@ final class AccountService
         $new = self::confirmedPassword($validator, $input, 'newPassword', 'newPasswordConfirmation');
         $validator->throwIfInvalid();
 
-        $statement = $this->db->prepare('SELECT password_hash FROM users WHERE id = ?');
-        $statement->execute([$userId]);
-        $hash = $statement->fetchColumn();
+        $hash = $this->users->passwordHash($userId);
 
         if ($hash === false || !self::verifyPassword($current, $hash)) {
             throw ApiException::validation(['currentPassword' => 'The current password is incorrect.']);
@@ -120,12 +106,7 @@ final class AccountService
             throw ApiException::validation(['newPassword' => 'Choose a different password.']);
         }
 
-        $update = $this->db->prepare('
-            UPDATE users SET password_hash = ?, updated_at = now()
-            WHERE id = ? AND password_hash = ?
-        ');
-        $update->execute([self::passwordHash($new), $userId, $hash]);
-        if ($update->rowCount() === 0) {
+        if (!$this->users->updatePassword($userId, $hash, self::passwordHash($new))) {
             throw ApiException::validation(['currentPassword' => 'The current password is incorrect.']);
         }
     }

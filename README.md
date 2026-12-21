@@ -67,8 +67,14 @@ cd frontend && npm install && npm run dev
 ```text
 docker-compose.yml            Local services and database volume
 backend/
-  public/index.php            API route table
-  src/                        HTTP, authentication, and feature services
+  public/index.php            API bootstrap and dispatch
+  routes/api.php              API route table
+  src/Controllers/            Request and response handling
+  src/Services/               Validation, business rules, and transactions
+  src/Models/                 SQL queries and plain rows
+  src/Views/                  Static JSON response shapers
+  src/Http/                   Router, controller factory, and HTTP helpers
+  src/Auth/                   Bearer token authentication
   bin/migrate.php             Migration and seed runner
   database/                   SQL migrations and seed data
 frontend/

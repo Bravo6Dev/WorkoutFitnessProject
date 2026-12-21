@@ -6,34 +6,17 @@ namespace App\Auth;
 
 use App\Http\ApiException;
 use App\Http\Request;
-use PDO;
+use App\Models\TokenModel;
 
 final class TokenAuth
 {
-    public function __construct(private readonly PDO $db)
+    public function __construct(private readonly TokenModel $tokens)
     {
-    }
-
-    public function issue(int $userId): string
-    {
-        $token = bin2hex(random_bytes(32));
-        $statement = $this->db->prepare('INSERT INTO auth_tokens (user_id, token_hash) VALUES (?, ?)');
-        $statement->execute([$userId, hash('sha256', $token)]);
-
-        return $token;
     }
 
     public function requireUser(Request $request): array
     {
-        $statement = $this->db->prepare('
-            UPDATE auth_tokens AS token
-            SET last_used_at = now()
-            FROM users
-            WHERE token.user_id = users.id AND token.token_hash = ?
-            RETURNING users.id, users.name, users.phone
-        ');
-        $statement->execute([$this->tokenHash($request)]);
-        $user = $statement->fetch();
+        $user = $this->tokens->touchAndFindUser($this->tokenHash($request));
 
         if ($user === false) {
             throw ApiException::unauthorized();
@@ -44,10 +27,7 @@ final class TokenAuth
 
     public function revoke(Request $request): void
     {
-        $statement = $this->db->prepare('DELETE FROM auth_tokens WHERE token_hash = ?');
-        $statement->execute([$this->tokenHash($request)]);
-
-        if ($statement->rowCount() === 0) {
+        if ($this->tokens->delete($this->tokenHash($request)) === 0) {
             throw ApiException::unauthorized();
         }
     }

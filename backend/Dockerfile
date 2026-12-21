@@ -10,6 +10,7 @@ RUN apt-get update \
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY public/ /var/www/html/public/
 COPY src/ /var/www/html/src/
+COPY routes/ /var/www/html/routes/
 COPY bin/ /var/www/html/bin/
 COPY database/ /var/www/html/database/
 COPY docker/entrypoint.sh /usr/local/bin/workout-entrypoint

@@ -8,7 +8,14 @@ final class Router
 {
     private array $routes = [];
 
-    public function add(string $method, string $path, callable $handler): void
+    public function __construct(array $routes, private readonly ControllerFactory $factory)
+    {
+        foreach ($routes as [$method, $path, $class, $action]) {
+            $this->add($method, $path, $class, $action);
+        }
+    }
+
+    private function add(string $method, string $path, string $class, string $action): void
     {
         $segments = explode('/', trim($path, '/'));
         $pattern = array_map(static function (string $segment): string {
@@ -19,15 +26,16 @@ final class Router
             return preg_quote($segment, '~');
         }, $segments);
 
-        $this->routes[$method][] = ['~^/' . implode('/', $pattern) . '/?$~D', $handler];
+        $this->routes[$method][] = ['~^/' . implode('/', $pattern) . '/?$~D', $class, $action];
     }
 
     public function dispatch(Request $request): void
     {
-        foreach ($this->routes[$request->method] ?? [] as [$pattern, $handler]) {
+        foreach ($this->routes[$request->method] ?? [] as [$pattern, $class, $action]) {
             if (preg_match($pattern, $request->path, $matches)) {
                 $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
-                $handler($request, $params);
+                $controller = $this->factory->make($class);
+                $controller->$action($request, ...array_values($params));
                 return;
             }
         }
