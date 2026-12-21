@@ -5,9 +5,9 @@ declare(strict_types=1);
 use App\Account\AccountController;
 use App\Controllers\MuscleGroupController;
 use App\Controllers\RoutineController;
+use App\Controllers\StatsController;
 use App\Exercise\ExerciseController;
 use App\Session\SessionController;
-use App\Stats\StatsController;
 
 return [
     ['POST', '/api/auth/register', AccountController::class, 'register'],

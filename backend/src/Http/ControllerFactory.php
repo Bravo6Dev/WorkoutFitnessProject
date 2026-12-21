@@ -9,17 +9,18 @@ use App\Account\AccountService;
 use App\Auth\TokenAuth;
 use App\Controllers\MuscleGroupController;
 use App\Controllers\RoutineController;
+use App\Controllers\StatsController;
 use App\Exercise\ExerciseController;
 use App\Exercise\ExerciseService;
 use App\Models\ExerciseModel;
 use App\Models\MuscleGroupModel;
 use App\Models\RoutineModel;
+use App\Models\StatsModel;
 use App\Models\TokenModel;
 use App\Services\RoutineService;
+use App\Services\StatsService;
 use App\Session\SessionController;
 use App\Session\SessionService;
-use App\Stats\StatsController;
-use App\Stats\StatsService;
 use LogicException;
 use PDO;
 
@@ -39,7 +40,7 @@ final class ControllerFactory
             SessionController::class => static fn (PDO $db, TokenAuth $auth) =>
                 new SessionController(new SessionService($db), $auth),
             StatsController::class => static fn (PDO $db, TokenAuth $auth) =>
-                new StatsController(new StatsService($db), $auth),
+                new StatsController(new StatsService(new StatsModel($db)), $auth),
             default => throw new LogicException('Unknown controller: ' . $class),
         };
 
