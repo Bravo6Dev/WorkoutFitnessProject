@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Account\AccountController;
-use App\Account\AccountService;
 use App\Auth\TokenAuth;
+use App\Controllers\AccountController;
 use App\Controllers\MuscleGroupController;
 use App\Controllers\RoutineController;
 use App\Exercise\ExerciseController;
@@ -15,6 +14,8 @@ use App\Models\ExerciseModel;
 use App\Models\MuscleGroupModel;
 use App\Models\RoutineModel;
 use App\Models\TokenModel;
+use App\Models\UserModel;
+use App\Services\AccountService;
 use App\Services\RoutineService;
 use App\Session\SessionController;
 use App\Session\SessionService;
@@ -29,7 +30,7 @@ final class ControllerFactory
     {
         $build = match ($class) {
             AccountController::class => static fn (PDO $db, TokenAuth $auth) =>
-                new AccountController(new AccountService($db, $auth), $auth),
+                new AccountController(new AccountService($db, new UserModel($db), $auth), $auth),
             MuscleGroupController::class => static fn (PDO $db, TokenAuth $auth) =>
                 new MuscleGroupController(new MuscleGroupModel($db), $auth),
             ExerciseController::class => static fn (PDO $db, TokenAuth $auth) =>

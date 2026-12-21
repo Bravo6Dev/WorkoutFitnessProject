@@ -2,28 +2,33 @@
 
 declare(strict_types=1);
 
-namespace App\Account;
+namespace App\Controllers;
 
 use App\Auth\TokenAuth;
 use App\Http\Request;
 use App\Http\Response;
+use App\Services\AccountService;
+use App\Views\AccountView;
 
-final class AccountController
+final class AccountController extends Controller
 {
     public function __construct(
         private readonly AccountService $accounts,
-        private readonly TokenAuth $auth,
+        TokenAuth $auth,
     ) {
+        parent::__construct($auth);
     }
 
     public function register(Request $request): void
     {
-        Response::json($this->accounts->register($request->json()), 201);
+        [$token, $user] = $this->accounts->register($request->json());
+        Response::json(AccountView::token($token, $user), 201);
     }
 
     public function login(Request $request): void
     {
-        Response::json($this->accounts->login($request->json()));
+        [$token, $user] = $this->accounts->login($request->json());
+        Response::json(AccountView::token($token, $user));
     }
 
     public function logout(Request $request): void
@@ -34,18 +39,18 @@ final class AccountController
 
     public function show(Request $request): void
     {
-        Response::json($this->auth->requireUser($request));
+        Response::json(AccountView::user($this->user($request)));
     }
 
     public function update(Request $request): void
     {
-        $user = $this->auth->requireUser($request);
-        Response::json($this->accounts->updateName($user['id'], $request->json()));
+        $user = $this->user($request);
+        Response::json(AccountView::user($this->accounts->updateName($user['id'], $request->json())));
     }
 
     public function password(Request $request): void
     {
-        $user = $this->auth->requireUser($request);
+        $user = $this->user($request);
         $this->accounts->changePassword($user['id'], $request->json());
         Response::noContent();
     }
