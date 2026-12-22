@@ -1,95 +1,91 @@
-import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
-import { Alert, Box, Button, IconButton, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import { ArrowDown, ArrowUp, Ellipsis, Plus, Trash2 } from 'lucide-react';
 import type { FieldErrors } from '../../../api/client';
-import { surface } from '../../../theme';
-import { MuscleGroupTag } from '../../library/components/MuscleGroupTag';
-import { moveItem, routineLimit, type ExerciseDraft, type SetDraft } from '../routineDraft';
+import { ExerciseTile } from '../../../components/exercise/ExerciseTile';
+import { routineLimit, type ExerciseDraft } from '../routineDraft';
+import { ActionMenu } from './ActionMenu';
+import { setColumns } from './setColumns';
+import { TargetSetRow } from './TargetSetRow';
 
-interface Props {
+export interface EditorActions {
+  editRest: (exerciseId: number, value: string) => void;
+  editSet: (exerciseId: number, setKey: number, field: 'targetWeight' | 'targetReps', value: string) => void;
+  addSet: (exerciseId: number) => void;
+  moveSet: (exerciseId: number, setKey: number, direction: -1 | 1) => void;
+  removeSet: (exerciseId: number, setKey: number) => void;
+  moveExercise: (exerciseId: number, direction: -1 | 1) => void;
+  removeExercise: (exerciseId: number) => void;
+}
+
+export function RoutineExerciseEditor({ entry, index, count, pending, errors, actions }: {
   entry: ExerciseDraft;
   index: number;
   count: number;
   pending: boolean;
   errors: FieldErrors;
-  onChange: (entry: ExerciseDraft, field?: string) => void;
-  onMove: (direction: -1 | 1) => void;
-  onRemove: () => void;
-  nextSetKey: () => number;
-}
-
-const touchTarget = { width: 44, height: 44 };
-
-export function RoutineExerciseEditor({ entry, index, count, pending, errors, onChange, onMove, onRemove, nextSetKey }: Props) {
+  actions: EditorActions;
+}) {
   const { exercise, restSeconds, sets } = entry;
-  const path = `exercises.${index}`;
-  const titleId = `routine-editor-exercise-${exercise.id}`;
+  const { id, name } = exercise;
+  const path = `exercises.${id}`;
+  const titleId = `routine-editor-exercise-${id}`;
   const exerciseError = errors[`${path}.exerciseId`] || errors[path];
-
-  function changeSet(setIndex: number, field: 'targetWeight' | 'targetReps', value: string) {
-    const next = sets.map((set, position) => position === setIndex ? { ...set, [field]: value } : set);
-    onChange({ ...entry, sets: next }, `${path}.sets.${setIndex}.${field}`);
-  }
-
-  function setInput(set: SetDraft, setIndex: number, field: 'targetWeight' | 'targetReps') {
-    const fieldPath = `${path}.sets.${setIndex}.${field}`;
-    const weight = field === 'targetWeight';
-    return (
-      <TextField id={fieldPath} name={fieldPath} required fullWidth size="small" value={set[field]} disabled={pending}
-        error={Boolean(errors[fieldPath])} helperText={errors[fieldPath]}
-        slotProps={{ htmlInput: { inputMode: weight ? 'decimal' : 'numeric', 'aria-label': `${exercise.name} set ${setIndex + 1} ${weight ? 'target kg' : 'target reps'}` } }}
-        onChange={(event) => changeSet(setIndex, field, event.target.value)} />
-    );
-  }
+  const restPath = `${path}.restSeconds`;
+  const restError = errors[restPath];
 
   return (
-    <Stack component="section" aria-labelledby={titleId} spacing={1.5} sx={{ ...surface, p: { xs: 1.5, sm: 2 } }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" useFlexGap flexWrap="wrap" spacing={1}>
-        <Stack direction="row" alignItems="center" useFlexGap flexWrap="wrap" spacing={1} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-          <Typography variant="h2" id={titleId}>{exercise.name}</Typography>
-          <MuscleGroupTag name={exercise.muscleGroup.name} />
-        </Stack>
-        <Stack direction="row">
-          <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} up`} disabled={pending || index === 0} onClick={() => onMove(-1)}><ArrowUp /></IconButton>
-          <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} down`} disabled={pending || index === count - 1} onClick={() => onMove(1)}><ArrowDown /></IconButton>
-          <IconButton sx={touchTarget} aria-label={`Remove ${exercise.name}`} color="error" disabled={pending} onClick={onRemove}><X /></IconButton>
-        </Stack>
+    <Box component="li" aria-labelledby={titleId} sx={{ px: { xs: 1.5, sm: 2 }, py: 2 }}>
+      <Stack direction="row" alignItems="flex-start" gap={1.5}>
+        <ExerciseTile exercise={exercise} size={56} />
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography variant="h2" id={titleId} sx={{ overflowWrap: 'anywhere' }}>{name}</Typography>
+          <Typography variant="body2" color="text.secondary">{exercise.muscleGroup.name}</Typography>
+        </Box>
+        <Box sx={{ mr: -0.5 }}>
+          <ActionMenu label={`Options for ${name}`} focusId={`exercise-menu-${id}`} disabled={pending} actions={[
+            { label: 'Move up', icon: <ArrowUp />, disabled: index === 0, onClick: () => actions.moveExercise(id, -1) },
+            { label: 'Move down', icon: <ArrowDown />, disabled: index === count - 1, onClick: () => actions.moveExercise(id, 1) },
+            { label: 'Remove', icon: <Trash2 />, danger: true, onClick: () => actions.removeExercise(id) },
+          ]}>
+            <Ellipsis aria-hidden />
+          </ActionMenu>
+        </Box>
       </Stack>
-      {(exercise.deleted || exerciseError) && <Alert severity="error">{exerciseError || 'This exercise is not available. Remove it to save this routine.'}</Alert>}
-      <TextField id={`${path}.restSeconds`} name={`${path}.restSeconds`} label="Rest (seconds)" required size="small" value={restSeconds} disabled={pending}
-        error={Boolean(errors[`${path}.restSeconds`])} helperText={errors[`${path}.restSeconds`] || '0 turns the timer off'}
-        slotProps={{ htmlInput: { inputMode: 'numeric' } }} sx={{ alignSelf: 'flex-start' }}
-        onChange={(event) => onChange({ ...entry, restSeconds: event.target.value }, `${path}.restSeconds`)} />
-      {errors[`${path}.sets`] && <Alert severity="error">{errors[`${path}.sets`]}</Alert>}
-      <TableContainer>
-        <Table size="small" aria-label={`Target sets for ${exercise.name}`} sx={{ tableLayout: 'fixed', '& td, & th': { px: { xs: 0.5, sm: 1.5 } } }}>
-          <TableHead>
-            <TableRow>
-              <TableCell sx={{ width: { xs: 34, sm: 64 } }}>Set</TableCell><TableCell>Target kg</TableCell><TableCell>Target reps</TableCell>
-              <TableCell align="right" sx={{ width: { xs: 88, sm: 156 } }}>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {sets.map((set, setIndex) => (
-              <TableRow key={set.key} sx={{ verticalAlign: 'top' }}>
-                <TableCell component="th" scope="row">{setIndex + 1}</TableCell>
-                <TableCell>{setInput(set, setIndex, 'targetWeight')}</TableCell>
-                <TableCell>{setInput(set, setIndex, 'targetReps')}</TableCell>
-                <TableCell sx={{ px: { xs: '0 !important', sm: undefined } }}>
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                    <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} set ${setIndex + 1} up`} disabled={pending || setIndex === 0} onClick={() => onChange({ ...entry, sets: moveItem(sets, setIndex, -1) })}><ArrowUp /></IconButton>
-                    <IconButton sx={touchTarget} aria-label={`Move ${exercise.name} set ${setIndex + 1} down`} disabled={pending || setIndex === sets.length - 1} onClick={() => onChange({ ...entry, sets: moveItem(sets, setIndex, 1) })}><ArrowDown /></IconButton>
-                    <IconButton sx={touchTarget} aria-label={`Remove ${exercise.name} set ${setIndex + 1}`} color="error" disabled={pending || sets.length === 1} onClick={() => onChange({ ...entry, sets: sets.filter((_, position) => position !== setIndex) })}><X /></IconButton>
-                  </Box>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      <Button sx={{ alignSelf: 'flex-start' }} startIcon={<Plus />} disabled={pending || sets.length >= routineLimit} onClick={() => {
-        const previous = sets.at(-1);
-        onChange({ ...entry, sets: [...sets, { targetWeight: previous?.targetWeight ?? '0', targetReps: previous?.targetReps ?? '', key: nextSetKey() }] });
-      }}>Add set ({sets.length}/{routineLimit})</Button>
-    </Stack>
+      <Stack direction="row" alignItems="center" flexWrap="wrap" columnGap={1.5} sx={{ mt: 1.5, '& .rest-hint': { visibility: restSeconds === '0' ? 'visible' : 'hidden' }, '&:focus-within .rest-hint': { visibility: 'visible' } }}>
+        <TextField id={restPath} name={restPath} required size="small" value={restSeconds} disabled={pending} error={Boolean(restError)}
+          slotProps={{
+            htmlInput: { inputMode: 'numeric', autoComplete: 'off', 'aria-label': `${name} rest in seconds, 0 turns the timer off`, 'aria-describedby': restError ? `${restPath}.error` : undefined },
+            input: {
+              startAdornment: <InputAdornment position="start">Rest</InputAdornment>,
+              endAdornment: <InputAdornment position="end">s</InputAdornment>,
+              sx: { minHeight: 44 },
+            },
+          }}
+          sx={{ width: '8.5rem' }} onChange={(event) => actions.editRest(id, event.target.value)} />
+        <Typography className="rest-hint" variant="caption" color="text.secondary">{restSeconds === '0' ? 'Rest timer off' : '0 turns it off'}</Typography>
+      </Stack>
+      {restError && <Typography id={`${restPath}.error`} role="alert" variant="caption" component="p" color="error.main" sx={{ mt: 0.5 }}>{restError}</Typography>}
+      {(exercise.deleted || exerciseError) && <Alert severity="error" sx={{ mt: 1.5 }}>{exerciseError || 'This exercise is not available. Remove it to save this routine.'}</Alert>}
+      {errors[`${path}.sets`] && <Alert severity="error" sx={{ mt: 1.5 }}>{errors[`${path}.sets`]}</Alert>}
+      <Box aria-hidden sx={{ ...setColumns, mt: 1.5, color: 'text.secondary', typography: 'caption', fontWeight: 600 }}>
+        <span>Set</span><span>kg</span><span>Reps</span><span />
+      </Box>
+      <Box component="ol" aria-label={`Target sets for ${name}`} sx={{ m: 0, p: 0, listStyle: 'none' }}>
+        {sets.map((set, setIndex) => (
+          <TargetSetRow key={set.key} exerciseId={id} exerciseName={name} set={set} index={setIndex} count={sets.length} disabled={pending} errors={errors}
+            onChange={(field, value) => actions.editSet(id, set.key, field, value)}
+            onMove={(direction) => actions.moveSet(id, set.key, direction)}
+            onRemove={() => actions.removeSet(id, set.key)} />
+        ))}
+      </Box>
+      <Button color="inherit" fullWidth startIcon={<Plus />} aria-label={`Add set to ${name}`} data-focus={`add-set-${id}`}
+        disabled={pending || sets.length >= routineLimit} onClick={() => actions.addSet(id)}
+        sx={{ mt: 0.5, color: 'text.secondary', '&:hover': { color: 'text.primary', bgcolor: 'background.raised' } }}>Add set</Button>
+      {sets.length >= routineLimit - 5 && (
+        <Typography variant="caption" component="p" color="text.secondary" textAlign="center">
+          {sets.length >= routineLimit ? `${routineLimit}-set limit reached` : `${sets.length} of ${routineLimit} sets`}
+        </Typography>
+      )}
+    </Box>
   );
 }

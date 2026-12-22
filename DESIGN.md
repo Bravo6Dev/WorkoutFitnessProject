@@ -261,6 +261,16 @@ Flat. Depth is tonal: ground, surface, raised. MUI's default shadows remain only
 ### Home
 - One routine on stage with its exercises and Start: a swipeable strip on phones, a list beside a large stage from 900px. While a workout runs, a raised card with its progress and rest countdown leads, and Start buttons drop to outlined.
 
+### Library
+- Front and back body map with the muscle group chips under it: a sticky left column from 900px, above the results on phones. The chips are the accessible control; the map is a pointer shortcut hidden from assistive technology. The chosen group is lime on both.
+- Results are an artwork gallery with name and group. Only the user's own exercises are marked ("Personal"). A tile opens a sheet with the description and, for own exercises, Edit and Delete.
+- Search and group live in the URL. Back restores them with the scroll position.
+
+### Routines
+- List: full-width link rows on one surface with a totals line. Detail: exercises on one surface; equal sets collapse to "3 × 10 at 60 kg", differing sets are listed.
+- Editor: large kg and reps fields per set. The set number opens Move up and Move down; the exercise's options menu holds Move and Remove. Removals act at once with Undo; Cancel asks only when something changed.
+- On phones Start workout and Save routine sit in the bottom dock. Start drops to outlined while a workout runs.
+
 ### Sheet
 - A task over the current screen: bottom sheet on phones, dialog from 900px.
 

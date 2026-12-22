@@ -1,124 +1,139 @@
-import { Plus } from 'lucide-react';
-import { Alert, Box, Button, MenuItem, Skeleton, Stack, TextField } from '@mui/material';
-import { useEffect, useState } from 'react';
-import { ApiError } from '../../../api/client';
-import { deleteExercise, type Exercise } from '../../../api/exercises';
-import { listMuscleGroups, type MuscleGroup } from '../../../api/muscleGroups';
-import { ConfirmDialog } from '../../../components/ConfirmDialog';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import type { Exercise } from '../../../api/exercises';
+import { EmptyState } from '../../../components/EmptyState';
+import { ExerciseInfoSheet } from '../../../components/exercise/ExerciseInfoSheet';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
 import { PageHeader } from '../../../components/PageHeader';
+import { dockHeight } from '../../../theme';
+import { useAuth } from '../../auth';
+import { BodyMap } from '../components/BodyMap';
+import { DeleteExerciseDialog } from '../components/DeleteExerciseDialog';
 import { ExerciseForm } from '../components/ExerciseForm';
-import { ExerciseResults } from '../components/ExerciseResults';
-import { ExerciseTable } from '../components/ExerciseTable';
+import { ExerciseGallery, GallerySkeleton } from '../components/ExerciseGallery';
+import { GroupChips } from '../components/GroupChips';
 import { useExerciseSearch } from '../hooks/useExerciseSearch';
+import { useLibraryMemory, useRememberLibrary } from '../hooks/useLibraryMemory';
+import { useMuscleGroups } from '../hooks/useMuscleGroups';
 
 export function LibraryScreen() {
   const notify = useSnackbar();
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('');
-  const state = useExerciseSearch(search, filter ? Number(filter) : undefined);
-  const [groups, setGroups] = useState<MuscleGroup[] | null>(null);
-  const [groupError, setGroupError] = useState('');
-  const [groupRevision, setGroupRevision] = useState(0);
+  const userId = useAuth().user!.id;
+  const [params, setParams] = useSearchParams();
+  const search = params.get('q') ?? '';
+  const groupId = Math.max(0, Math.trunc(Number(params.get('group')) || 0)) || undefined;
+  const previous = useLibraryMemory(userId);
+  const state = useExerciseSearch(search, groupId, previous.loaded);
+  const { groups, error: groupError, retry: retryGroups } = useMuscleGroups(previous.groups);
+  useRememberLibrary(userId, state.loaded, groups);
+
+  const [viewing, setViewing] = useState<Exercise | null>(null);
   const [editing, setEditing] = useState<Exercise | null | undefined>();
   const [deleting, setDeleting] = useState<Exercise | null>(null);
-  const [deletePending, setDeletePending] = useState(false);
-  const [deleteError, setDeleteError] = useState<{ message: string; routines: string[] } | null>(null);
+  const [deletedId, setDeletedId] = useState<number>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const canEdit = Boolean(groups?.length);
 
+  // The deleted exercise's tile is gone, so focus moves to the list's heading.
   useEffect(() => {
-    const controller = new AbortController();
-    listMuscleGroups(controller.signal).then(
-      (items) => {
-        if (!controller.signal.aborted) setGroups(items);
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) {
-          setGroupError(error instanceof ApiError ? error.message : 'Could not load muscle groups.');
-        }
-      },
-    );
-    return () => controller.abort();
-  }, [groupRevision]);
+    if (deletedId !== undefined) heading.current?.focus();
+  }, [deletedId]);
 
-  async function confirmDelete() {
-    if (!deleting || deletePending) return;
-    setDeletePending(true);
-    setDeleteError(null);
-    try {
-      const { mode } = await deleteExercise(deleting.id);
-      setDeleting(null);
-      state.refresh();
-      notify(mode === 'hard'
-        ? 'Exercise permanently removed'
-        : 'Exercise hidden from the library and kept in workout history');
-    } catch (error) {
-      setDeleteError(error instanceof ApiError
-        ? { message: error.message, routines: error.status === 409 ? error.details.routines ?? [] : [] }
-        : { message: 'Could not delete the exercise. Please try again.', routines: [] });
-    } finally {
-      setDeletePending(false);
-    }
+  // Replaced, not pushed, so Back leaves the library instead of undoing keystrokes.
+  function filterBy(nextSearch: string, nextGroup?: number) {
+    const next = new URLSearchParams();
+    if (nextSearch) next.set('q', nextSearch);
+    if (nextGroup) next.set('group', String(nextGroup));
+    setParams(next, { replace: true });
   }
+  const toggleGroup = (id: number) => filterBy(search, id === groupId ? undefined : id);
 
-  const items = state.results && 'items' in state.results ? state.results.items : [];
+  const { results, loaded, stale } = state;
+  const items = results && 'items' in results ? results.items : null;
+  const shownGroupId = results ? loaded?.groupId : groupId;
+  const title = shownGroupId ? groups?.find(({ id }) => id === shownGroupId)?.name ?? 'Exercises' : 'All muscles';
+  const filtered = Boolean(loaded?.term || loaded?.groupId);
+
   return (
-    <Stack spacing={2.5}>
-      <PageHeader title="Exercise library" />
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }}>
-        <TextField id="library-search" type="search" label="Search exercises" value={search} onChange={(event) => setSearch(event.target.value)} sx={{ flex: 1 }} />
-        {groups || groupError ? (
-          <TextField id="library-group" select label="Muscle group" value={filter} disabled={!groups} onChange={(event) => setFilter(event.target.value)} sx={{ minWidth: { sm: 160 } }}>
-            <MenuItem value="">All muscle groups</MenuItem>
-            {groups?.map((group) => <MenuItem key={group.id} value={String(group.id)}>{group.name}</MenuItem>)}
-          </TextField>
-        ) : <Skeleton variant="rounded" height={56} sx={{ minWidth: { sm: 160 } }} role="status" aria-label="Loading muscle groups" />}
-        <Button variant="contained" startIcon={<Plus />} disabled={!groups?.length} onClick={() => setEditing(null)}>Add exercise</Button>
-      </Stack>
-      {groupError && (
-        <Alert severity="error" action={<Button color="inherit" onClick={() => {
-          setGroupError('');
-          setGroupRevision((value) => value + 1);
-        }}>Retry</Button>}>
-          Muscle groups could not be loaded. {groupError}
-        </Alert>
-      )}
-      <ExerciseResults {...state} emptyMessage={search.trim() || filter
-        ? 'No exercises match. Try a different search or muscle group.'
-        : 'Your exercise library is empty. Add an exercise to get started.'}>
-        {items.length > 0 ? (
-          <ExerciseTable items={items} canEdit={Boolean(groups?.length)} onEdit={setEditing} onDelete={(exercise) => {
-            setDeleteError(null);
-            setDeleting(exercise);
+    <Box sx={{
+      display: 'grid',
+      gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '280px minmax(0, 1fr)', lg: '360px minmax(0, 1fr)' },
+      gridTemplateAreas: { xs: '"top" "picker" "list"', md: '"picker top" "picker list"' },
+      gridTemplateRows: { md: 'auto 1fr' },
+      columnGap: 4,
+    }}>
+      <Box sx={{ gridArea: 'top', minWidth: 0 }}>
+        <PageHeader title="Library" action={
+          <Button variant="contained" color="inherit" startIcon={<Plus />} disabled={!canEdit} onClick={() => setEditing(null)}>Add exercise</Button>
+        } />
+        <TextField type="search" fullWidth sx={{ mt: 2 }} placeholder="Search exercises" value={search} onChange={(event) => filterBy(event.target.value, groupId)}
+          slotProps={{
+            htmlInput: { 'aria-label': 'Search exercises' },
+            input: { startAdornment: <InputAdornment position="start"><Search aria-hidden /></InputAdornment> },
           }} />
-        ) : null}
-      </ExerciseResults>
+      </Box>
+
+      <Box sx={(theme) => ({
+        gridArea: 'picker', minWidth: 0, display: 'flex', flexDirection: 'column', gap: { xs: 2, md: 3 }, mt: { xs: 2, md: 0 },
+        [theme.breakpoints.up('md')]: {
+          // Fills the window while the gallery scrolls, and scrolls itself when the window is too short.
+          position: 'sticky', top: theme.spacing(4), alignSelf: 'start', justifyContent: 'safe center', overflowY: 'auto', p: 0.5,
+          height: `calc(100dvh - ${theme.spacing(8)} - ${dockHeight})`,
+        },
+      })}>
+        <BodyMap groups={groups?.map(({ name }) => name) ?? []} selected={groups?.find(({ id }) => id === groupId)?.name}
+          onPick={(name) => { const group = groups?.find((candidate) => candidate.name === name); if (group) toggleGroup(group.id); }} />
+        {groupError ? (
+          <Alert severity="error" action={<Button color="inherit" onClick={retryGroups}>Retry</Button>}>
+            Muscle groups could not be loaded. {groupError}
+          </Alert>
+        ) : <GroupChips groups={groups} selectedId={groupId} onToggle={({ id }) => toggleGroup(id)} />}
+      </Box>
+
+      <Box sx={{ gridArea: 'list', minWidth: 0, mt: { xs: 2.5, md: 3 } }}>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ minHeight: 44, mb: 1 }}>
+          <Typography ref={heading} tabIndex={-1} variant="h2" aria-live="polite" aria-atomic sx={{ minWidth: 0, '&:focus': { outline: 'none' } }}>
+            {title} {items && <Box component="span" sx={{ color: 'text.secondary', fontWeight: 550 }}>{items.length}</Box>}
+          </Typography>
+          {groupId !== undefined && <Button color="inherit" onClick={() => { filterBy(search); heading.current?.focus(); }}>Show all</Button>}
+        </Stack>
+        <Box aria-busy={stale} sx={{ opacity: stale && results ? 0.5 : 1, transition: 'opacity 160ms 120ms' }}>
+          {!results ? <GallerySkeleton />
+            : 'error' in results ? <Alert severity="error" action={<Button color="inherit" onClick={state.refresh}>Retry</Button>}>{results.error}</Alert>
+              : results.items.length > 0 ? <ExerciseGallery items={results.items} onOpen={setViewing} />
+                : filtered ? (
+                  <EmptyState message="No exercises match. Try a different search or muscle group."
+                    action={<Button variant="contained" color="inherit" onClick={() => { filterBy(''); heading.current?.focus(); }}>Clear filters</Button>} />
+                ) : (
+                  <EmptyState message="Your exercise library is empty. Add an exercise to get started."
+                    action={<Button variant="contained" startIcon={<Plus />} disabled={!canEdit} onClick={() => setEditing(null)}>Add exercise</Button>} />
+                )}
+        </Box>
+      </Box>
+
+      <ExerciseInfoSheet exercise={viewing} onClose={() => setViewing(null)} actions={viewing?.isOwn ? (
+        <Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 2 }}>
+          <Button variant="contained" color="inherit" startIcon={<Pencil />} disabled={!canEdit} onClick={() => setEditing(viewing)}>Edit</Button>
+          <Button color="error" startIcon={<Trash2 />} onClick={() => setDeleting(viewing)}>Delete</Button>
+        </Stack>
+      ) : undefined} />
       {editing !== undefined && groups && (
         <ExerciseForm exercise={editing} groups={groups} onCancel={() => setEditing(undefined)} onSaved={() => {
           setEditing(undefined);
+          setViewing(null);
           state.refresh();
           notify(editing ? 'Exercise updated' : 'Exercise added');
         }} />
       )}
-      <ConfirmDialog
-        open={deleting !== null}
-        title={deleting ? `Delete ${deleting.name}?` : 'Delete exercise?'}
-        description="Exercises used in a routine must be removed from the routine first. If this exercise appears in workout history, it will be hidden from the library and kept in those workouts. Otherwise, it will be permanently removed."
-        confirmLabel="Delete exercise"
-        pending={deletePending}
-        onCancel={() => setDeleting(null)}
-        onConfirm={() => void confirmDelete()}
-      >
-        {deleteError && (
-          <Alert severity="error" sx={{ mt: 2 }}>
-            {deleteError.message}
-            {deleteError.routines.length > 0 && (
-              <Box component="ul" sx={{ mt: 0.5, mb: 0, pl: 2.5, overflowWrap: 'anywhere' }}>
-                {deleteError.routines.map((name, index) => <li key={index}>{name}</li>)}
-              </Box>
-            )}
-          </Alert>
-        )}
-      </ConfirmDialog>
-    </Stack>
+      <DeleteExerciseDialog exercise={deleting} onCancel={() => setDeleting(null)} onDeleted={(id) => {
+        setDeleting(null);
+        setViewing(null);
+        state.remove(id);
+        state.refresh();
+        setDeletedId(id);
+      }} />
+    </Box>
   );
 }

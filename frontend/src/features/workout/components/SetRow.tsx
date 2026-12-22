@@ -7,8 +7,8 @@ import { formatNumber } from '../../../utils/formatNumber';
 import { focusKey, type WorkoutActions } from '../useWorkoutActions';
 import type { WorkingSet } from '../workoutDraft';
 import { CheckButton } from './CheckButton';
-import { NumberField } from './NumberField';
-import { Swipe } from './Swipe';
+import { NumberField } from '../../../components/forms/NumberField';
+import { Swipe } from '../../../components/Swipe';
 
 const columns = {
   display: 'grid',

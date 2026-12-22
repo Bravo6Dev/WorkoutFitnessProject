@@ -1,5 +1,6 @@
 import type { FieldErrors } from '../../api/client';
 import type { Routine, RoutineExerciseInfo, RoutineInput } from '../../api/routines';
+import { remapSessionErrors } from '../../utils/sessionInput';
 
 export const routineLimit = 50;
 
@@ -43,6 +44,23 @@ export function moveItem<T>(items: T[], index: number, direction: -1 | 1) {
   const next = [...items];
   [next[index], next[destination]] = [next[destination], next[index]];
   return next;
+}
+
+export function insertAt<T>(items: T[], index: number, item: T) {
+  return [...items.slice(0, index), item, ...items.slice(index)];
+}
+
+/** Errors arrive by position. Keying them by exercise and set keeps them on their rows through moves and removals. */
+export function keyedErrors(errors: FieldErrors, exercises: ExerciseDraft[]) {
+  return remapSessionErrors(errors, exercises.map(({ exercise, sets }) => ({
+    id: exercise.id,
+    sets: sets.map(({ key }) => ({ id: key, weight: '', reps: '' })),
+  })));
+}
+
+/** Comparable form of what a draft would save, ignoring the keys that only identify rows on screen. */
+export function draftSnapshot(draft: RoutineDraft) {
+  return JSON.stringify(draft, (name, value: unknown) => name === 'key' ? undefined : value);
 }
 
 export function trimText(value: string) {

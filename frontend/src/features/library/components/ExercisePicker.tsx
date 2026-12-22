@@ -15,8 +15,10 @@ interface Props {
 export function ExercisePicker({ selectedIds, excludedIds = [], onToggle }: Props) {
   const [search, setSearch] = useState('');
   const state = useExerciseSearch(search);
-  const available = state.results && 'items' in state.results
-    ? state.results.items.filter((exercise) => !excludedIds.includes(exercise.id))
+  // A choice list never offers results for an earlier search.
+  const results = state.stale ? null : state.results;
+  const available = results && 'items' in results
+    ? results.items.filter((exercise) => !excludedIds.includes(exercise.id))
     : [];
 
   return (
@@ -26,7 +28,7 @@ export function ExercisePicker({ selectedIds, excludedIds = [], onToggle }: Prop
           htmlInput: { 'aria-label': 'Search exercises' },
           input: { startAdornment: <InputAdornment position="start"><Search aria-hidden /></InputAdornment> },
         }} />
-      <ExerciseResults {...state} emptyMessage={search.trim() ? 'No available exercises match. Try a different search.' : 'There are no exercises available to select.'}>
+      <ExerciseResults results={results} refresh={state.refresh} emptyMessage={search.trim() ? 'No available exercises match. Try a different search.' : 'There are no exercises available to select.'}>
         {available.length > 0 ? (
           <Box component="ul" aria-label="Available exercises" sx={{ m: 0, p: 0, listStyle: 'none' }}>
             {available.map((exercise) => {

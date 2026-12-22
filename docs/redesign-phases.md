@@ -6,18 +6,12 @@ Delivery order for the redesign described in [ADR 0002](adr/0002-dark-athletic-r
 | --- | --- | --- |
 | 1 | Foundation: theme, navigation, icons, resume bar, wording | Done |
 | 2 | Home, live workout, rest timer, exercise imagery | Done |
-| 3 | Library and routines | Next |
-| 4 | History and statistics | |
+| 3 | Library and routines | Done |
+| 4 | History and statistics | Next |
 | 5 | Login, registration and account | |
 | 6 | Whole-app polish | |
 
 ## Findings held for a later phase
-
-### Phase 3: library and routines
-
-- Repeated tags, an empty Actions column and dense routine editor controls.
-- The empty Routines message has no button.
-- Browser Back to the library returns to the top, because the list reloads before the position can be restored.
 
 ### Phase 4: history and statistics
 

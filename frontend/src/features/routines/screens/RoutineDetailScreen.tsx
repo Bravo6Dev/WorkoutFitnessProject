@@ -1,29 +1,34 @@
 import { useRef, useState } from 'react';
-import { Alert, Button, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { Alert, Box, Button, Stack, Typography, useMediaQuery } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { Play, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../../api/client';
 import { deleteRoutine, type Routine } from '../../../api/routines';
 import { BackLink } from '../../../components/BackLink';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { PageHeader } from '../../../components/PageHeader';
+import { Dock } from '../../../components/shell/Dock';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
 import { useDocumentTitle } from '../../../components/useDocumentTitle';
-import { MuscleGroupTag } from '../../library/components/MuscleGroupTag';
+import { surface } from '../../../theme';
+import { plural } from '../../../utils/formatNumber';
+import { useAuth } from '../../auth';
+import { draftKey, readDraft } from '../../workout';
+import { RoutineExerciseSummary } from '../components/RoutineExerciseSummary';
 import { RoutineLoadState } from '../components/RoutineLoadState';
 import { useRoutine } from '../hooks/useRoutineQuery';
-
-function restLabel(seconds: number) {
-  if (!seconds) return 'No rest timer';
-  return `Rest ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
 
 function RoutineDetail({ routine }: { routine: Routine }) {
   const navigate = useNavigate();
   const notify = useSnackbar();
+  const phone = useMediaQuery(useTheme().breakpoints.down('md'), { noSsr: true });
   const [deleting, setDeleting] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const submitting = useRef(false);
+  const resuming = readDraft(draftKey(useAuth().user!.id)) !== null;
+  const setCount = routine.exercises.reduce((total, { sets }) => total + sets.length, 0);
 
   async function confirmDelete() {
     if (submitting.current) return;
@@ -42,41 +47,35 @@ function RoutineDetail({ routine }: { routine: Routine }) {
     }
   }
 
+  const start = (
+    <Button component={Link} to={`/workout?routineId=${routine.id}`} variant={resuming ? 'outlined' : 'contained'} fullWidth={phone} startIcon={<Play />}
+      // A lime ring would vanish on the lime button.
+      sx={{ minHeight: phone ? 56 : undefined, fontSize: phone ? '1.0625rem' : undefined, '&.Mui-focusVisible': resuming ? undefined : { outlineColor: 'primary.contrastText', outlineOffset: -5 } }}>
+      Start workout
+    </Button>
+  );
+
   return (
     <Stack spacing={2.5} sx={{ overflowWrap: 'anywhere' }}>
       <BackLink to="/routines">Back to routines</BackLink>
-      <PageHeader title={routine.name} description={routine.description ?? undefined} />
+      <Box>
+        <PageHeader title={routine.name} description={routine.description ?? undefined} />
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{plural(routine.exercises.length, 'exercise')}, {plural(setCount, 'set')}</Typography>
+      </Box>
       <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
-        <Button component={Link} to={`/workout?routineId=${routine.id}`} variant="contained">Start workout</Button>
-        <Button component={Link} to={`/routines/${routine.id}/edit`}>Edit</Button>
-        <Button color="error" onClick={() => { setError(''); setDeleting(true); }}>Delete</Button>
+        {!phone && start}
+        <Button component={Link} to={`/routines/${routine.id}/edit`} variant="contained" color="inherit">Edit</Button>
+        <Button color="inherit" startIcon={<Trash2 />} onClick={() => { setError(''); setDeleting(true); }}
+          sx={{ color: 'text.secondary', '&:hover': { color: 'error.main' } }}>Delete</Button>
       </Stack>
-      {routine.exercises.map(({ id, exercise, restSeconds, sets }) => (
-        <Stack key={id} component="section" spacing={1} aria-labelledby={`routine-exercise-${id}`}>
-          <Stack direction="row" useFlexGap flexWrap="wrap" alignItems="center" spacing={1}>
-            <Typography id={`routine-exercise-${id}`} variant="h2">{exercise.name}</Typography>
-            <MuscleGroupTag name={exercise.muscleGroup.name} />
-          </Stack>
-          <Typography variant="body2" color="text.secondary">{restLabel(restSeconds)}</Typography>
-          {exercise.deleted && <Alert severity="warning">This exercise is no longer available. Remove it when editing this routine.</Alert>}
-          <TableContainer sx={{ bgcolor: 'background.paper' }}>
-            <Table size="small" aria-label={`Target sets for ${exercise.name}`}>
-              <TableHead>
-                <TableRow><TableCell>Set</TableCell><TableCell align="right">Target kg</TableCell><TableCell align="right">Target reps</TableCell></TableRow>
-              </TableHead>
-              <TableBody>
-                {sets.map((set) => (
-                  <TableRow key={set.position}>
-                    <TableCell component="th" scope="row">{set.position}</TableCell>
-                    <TableCell align="right">{set.targetWeight}</TableCell>
-                    <TableCell align="right">{set.targetReps}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Stack>
-      ))}
+      <Box component="ol" aria-label="Exercises" sx={{ ...surface, m: 0, p: 0, listStyle: 'none', '& > li + li': { borderTop: 1, borderColor: 'divider' } }}>
+        {routine.exercises.map((item) => <RoutineExerciseSummary key={item.id} item={item} />)}
+      </Box>
+      {phone && (
+        <Dock>
+          <Box sx={{ bgcolor: 'background.default', px: 2, py: 1, maxWidth: 720, mx: 'auto' }}>{start}</Box>
+        </Dock>
+      )}
       <ConfirmDialog open={deleting} title={`Delete ${routine.name}?`} description="Exercises and workout history will be kept." confirmLabel="Delete routine" pending={pending} onCancel={() => setDeleting(false)} onConfirm={() => void confirmDelete()}>
         {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
       </ConfirmDialog>

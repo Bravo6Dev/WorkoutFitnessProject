@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { EmptyState } from '../../../components/EmptyState';
 import type { useExerciseSearch } from '../hooks/useExerciseSearch';
 
-type Props = ReturnType<typeof useExerciseSearch> & {
+type Props = Pick<ReturnType<typeof useExerciseSearch>, 'results' | 'refresh'> & {
   emptyMessage: string;
   children: ReactNode;
 };
