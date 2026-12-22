@@ -5,6 +5,7 @@ import { dockHeight, pageWidth, railWidth, touchTarget } from '../../theme';
 import { BodySprite } from '../exercise/MuscleFigure';
 import { DesktopNav } from './DesktopNav';
 import { DockContext } from './dock-context';
+import { MobileNav } from './MobileNav';
 import { useDockHeight } from './useDockHeight';
 
 export function AppShell() {
@@ -49,6 +50,7 @@ export function AppShell() {
       </Container>
       <Box ref={setStack} sx={{ position: 'fixed', bottom: 0, left: { xs: 0, md: railWidth }, right: 0, zIndex: 'appBar' }}>
         <div ref={setDock} />
+        <MobileNav />
       </Box>
     </Box>
   );
