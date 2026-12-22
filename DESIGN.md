@@ -228,9 +228,9 @@ Flat. Depth is tonal: ground, surface, raised. MUI's default shadows remain only
 ## Components
 
 ### Buttons
-- **Primary:** lime fill, one per view region. **Outlined:** control-grey outline, light text. **Text:** light text, raised fill on hover. **Destructive:** danger, filled only inside confirm dialogs.
+- **Primary:** lime fill, one per view region. **Quiet:** raised fill (`color="inherit"`, contained) for choices and adjustments. **Outlined:** control-grey outline, light text. **Text:** light text, raised fill on hover. **Destructive:** danger, filled only inside confirm dialogs.
 - **Feedback:** 160ms color change and a slight press (scale 0.98). No ripple.
-- **Focus:** 2px lime ring, 2px offset; inset inside navigation bars.
+- **Focus:** 2px lime ring, 2px offset; inset inside navigation bars. On a lime background the ring uses on-lime.
 
 ### Chips
 - **Muscle tag:** raised pill with secondary text. No per-group color.
@@ -247,11 +247,28 @@ Flat. Depth is tonal: ground, surface, raised. MUI's default shadows remain only
 ### Resume bar
 - While a workout runs, every other tab shows a raised bar above the navigation with the workout name, its progress or rest countdown, and Resume. When rest ends the bar turns lime and says "Rest done".
 
+### Workout dock
+- One 56px lime button above the navigation drives the workout: "Complete set N" with weight × reps, then "Next: exercise", then "Finish workout"; in an empty workout it is "Add exercises". While a rest runs the rest timer takes its place. It is part of `dockHeight`.
+
 ### Rest timer
-- Raised bar with large digits, −15 s, +15 s and Skip. At zero it turns lime, announces "Rest done" and holds until "Got it". It vibrates once unless reduced motion is on.
+- Raised bar with a draining line, large digits, −15s, +15s and Skip; the digits open a full-screen timer. On phones one line under them names the next set. At zero it turns lime, announces "Rest done" and holds until "Got it". It vibrates once unless reduced motion is on.
+
+### Live workout
+- Header with name, elapsed time, set count, options and Finish; an empty workout shows only the name, time and options. Finishing with sets left asks first. A film strip (phone) or list (desktop) of exercises with one segment per set and a tick when done. One exercise at a time: artwork, name, rest options, and its sets.
+- The set being worked on is shown large on a surface; the others are compact rows. Done rows have a faint lime wash.
+- A set is removed by swiping it left (touch and pen) or with its remove button. Both act at once and offer Undo in the snackbar.
+
+### Home
+- One routine on stage with its exercises and Start: a swipeable strip on phones, a list beside a large stage from 900px. While a workout runs, a raised card with its progress and rest countdown leads, and Start buttons drop to outlined.
+
+### Sheet
+- A task over the current screen: bottom sheet on phones, dialog from 900px.
+
+### Exercise imagery
+- Shared exercises with a licensed drawing use it (recoloured to a light grey, `#C9CED6`, a step brighter than secondary text so line art balances the solid figures); every other exercise shows the muscle figure with its group in lime. Tiles are 12px-radius raised squares; large artwork sits in a 16px panel.
 
 ### PB badge
-- Gold block reading "PB", titled "Personal record".
+- Gold block reading "PB", titled "Personal record". The saved-workout summary adds a trophy and which best it was.
 
 ### Icons
 - `lucide-react` only: 1.75 stroke, 20px inline, 24px in navigation, set by the theme.

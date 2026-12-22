@@ -4,16 +4,16 @@ import { visuallyHidden } from '@mui/utils';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { resumeBarHeight } from '../../../theme';
+import { plural } from '../../../utils/formatNumber';
 import { useRestAnnouncement } from '../useRestAnnouncement';
-import { formatClock, readDraft, restSecondsLeft, type WorkoutDraft } from '../workoutDraft';
+import { readDraft } from '../draftStore';
+import { restStatus } from '../restStatus';
+import { restSecondsLeft, setCounts, type WorkoutDraft } from '../workoutDraft';
 
-function status({ timer, exercises }: WorkoutDraft) {
-  if (timer) {
-    const seconds = restSecondsLeft(timer.endAt);
-    return seconds > 0 ? `Resting, ${formatClock(seconds)} left` : 'Rest done';
-  }
-  const sets = exercises.flatMap((exercise) => exercise.sets);
-  return `${sets.filter(({ done }) => done).length} of ${sets.length} ${sets.length === 1 ? 'set' : 'sets'} done`;
+function status(draft: WorkoutDraft) {
+  if (draft.timer) return restStatus(restSecondsLeft(draft.timer.endAt));
+  const { done, total } = setCounts(draft);
+  return `${done} of ${plural(total, 'set')} done`;
 }
 
 /** Keeps the way back to a running workout, and its rest countdown, in reach on every other tab. */
@@ -32,7 +32,7 @@ export function ResumeBar({ storageKey }: { storageKey: string }) {
   return (
     <>
       <Box component="span" role="status" sx={visuallyHidden}>{announcement}</Box>
-      <ButtonBase component={Link} to="/workout" sx={{
+      <ButtonBase component={Link} to="/workout" aria-label={`Workout in progress: ${draft.name || 'Workout'}, ${status(draft)}. Resume`} sx={{
         width: 1, height: resumeBarHeight, px: { xs: 2, md: 5 }, gap: 1.5, justifyContent: 'flex-start', textAlign: 'left',
         bgcolor: restDone ? 'primary.main' : 'background.raised', color: restDone ? 'primary.contrastText' : 'text.primary',
         borderTop: 1, borderColor: 'divider',

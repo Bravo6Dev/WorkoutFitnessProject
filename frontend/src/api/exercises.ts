@@ -23,6 +23,10 @@ export function listExercises(search: string, muscleGroupId?: number, signal?: A
   return apiRequest<Exercise[]>(params.size ? `/exercises?${params}` : '/exercises', { signal });
 }
 
+export function getExercise(id: number, signal?: AbortSignal) {
+  return apiRequest<Exercise>(`/exercises/${id}`, { signal });
+}
+
 export function saveExercise(body: ExerciseInput, id?: number) {
   return id === undefined
     ? apiRequest<Exercise>('/exercises', { method: 'POST', body })

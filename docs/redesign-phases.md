@@ -5,23 +5,13 @@ Delivery order for the redesign described in [ADR 0002](adr/0002-dark-athletic-r
 | Phase | Scope | State |
 | --- | --- | --- |
 | 1 | Foundation: theme, navigation, icons, resume bar, wording | Done |
-| 2 | Home, live workout, rest timer, exercise imagery | Next |
-| 3 | Library and routines | |
+| 2 | Home, live workout, rest timer, exercise imagery | Done |
+| 3 | Library and routines | Next |
 | 4 | History and statistics | |
 | 5 | Login, registration and account | |
 | 6 | Whole-app polish | |
 
 ## Findings held for a later phase
-
-### Phase 2: home, live workout and rest timer
-
-- The rest timer covers focused set controls and takes 58% of a landscape phone.
-- The "Got it" focus ring is lime on lime.
-- Focus is lost after removing a set and after Skip.
-- Typing re-renders the whole workout and writes localStorage on each keystroke.
-- Headings skip from h1 to h3 at Details.
-- Home hides the rest countdown, and "Resume workout" wraps at 390px.
-- "Cancel workout" should read as discarding.
 
 ### Phase 3: library and routines
 

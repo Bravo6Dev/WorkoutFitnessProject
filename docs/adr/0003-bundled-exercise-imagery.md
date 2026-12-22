@@ -24,4 +24,4 @@ Initials appear only if a figure cannot be rendered. Credits for both sources li
 ## Consequences
 
 - Renaming a shared exercise in the seed would silently drop its illustration; the name map must be updated with it.
-- Both visual styles share one tile (elevated surface, 12px radius); Everkinetic lines use the secondary text colour and never lime, so lime stays the muscle-highlight signal.
+- Both visual styles share one tile (elevated surface, 12px radius); Everkinetic lines use a light grey (`#C9CED6`, between secondary and primary text) so that thin line art holds its own beside the solid muscle figures, and never lime, so lime stays the muscle-highlight signal. The colour and stroke widths are written into the SVG files, which cannot read theme tokens.

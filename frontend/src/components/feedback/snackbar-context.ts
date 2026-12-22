@@ -1,6 +1,11 @@
 import { createContext, useContext } from 'react';
 
-type Notify = (text: string, severity?: 'error' | 'success' | 'info') => void;
+export interface SnackbarAction {
+  label: string;
+  onClick: () => void;
+}
+
+type Notify = (text: string, severity?: 'error' | 'success' | 'info', action?: SnackbarAction) => void;
 
 export const SnackbarContext = createContext<Notify | null>(null);
 

@@ -2,6 +2,7 @@ import { Button, Divider, Stack } from '@mui/material';
 import { LogOut } from 'lucide-react';
 import { PageHeader } from '../../../components/PageHeader';
 import { useAuth } from '../../auth';
+import { ArtworkCredits } from '../components/ArtworkCredits';
 import { PasswordForm } from '../components/PasswordForm';
 import { ProfileForm } from '../components/ProfileForm';
 
@@ -15,6 +16,7 @@ export function AccountScreen() {
       <Stack spacing={3} divider={<Divider />} sx={{ maxWidth: 540, pt: 3 }}>
         <ProfileForm user={user} />
         <PasswordForm />
+        <ArtworkCredits />
         <Button
           variant="outlined"
           startIcon={<LogOut />}

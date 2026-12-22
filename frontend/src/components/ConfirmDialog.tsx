@@ -8,12 +8,14 @@ interface Props {
   confirmLabel: string;
   cancelLabel?: string;
   pending?: boolean;
+  /** Off when confirming is the ordinary way forward, so the button is not red. */
+  destructive?: boolean;
   children?: ReactNode;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
-export function ConfirmDialog({ open, title, description, confirmLabel, cancelLabel = 'Cancel', pending, children, onCancel, onConfirm }: Props) {
+export function ConfirmDialog({ open, title, description, confirmLabel, cancelLabel = 'Cancel', pending, destructive = true, children, onCancel, onConfirm }: Props) {
   const id = useId();
 
   return (
@@ -23,9 +25,9 @@ export function ConfirmDialog({ open, title, description, confirmLabel, cancelLa
         <DialogContentText id={`${id}-description`}>{description}</DialogContentText>
         {children}
       </DialogContent>
-      <DialogActions>
+      <DialogActions disableSpacing sx={{ flexWrap: 'wrap', gap: 1 }}>
         <Button autoFocus disabled={pending} onClick={onCancel}>{cancelLabel}</Button>
-        <Button color="error" variant="contained" loading={pending} onClick={onConfirm}>{confirmLabel}</Button>
+        <Button color={destructive ? 'error' : 'primary'} variant="contained" loading={pending} onClick={onConfirm}>{confirmLabel}</Button>
       </DialogActions>
     </Dialog>
   );

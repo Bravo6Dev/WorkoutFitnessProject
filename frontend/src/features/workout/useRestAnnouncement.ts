@@ -23,7 +23,9 @@ export function useRestAnnouncement(endAt: number | undefined) {
       if (announced === end) return;
       announced = end;
       if (-remaining > staleAfter) return;
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(150);
+      // Browsers refuse, and log, a vibration before the first tap on the page.
+      const touched = navigator.userActivation?.hasBeenActive ?? true;
+      if (touched && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(150);
       setCompleted(end);
     }
     timeout = window.setTimeout(check, 0);

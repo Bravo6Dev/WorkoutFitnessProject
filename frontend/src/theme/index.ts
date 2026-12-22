@@ -4,8 +4,8 @@ import { ChevronDown, CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'l
 
 declare module '@mui/material/styles' {
   interface TypeBackground { raised: string }
-  interface Palette { control: string; record: Palette['primary'] }
-  interface PaletteOptions { control?: string; record?: PaletteOptions['primary'] }
+  interface Palette { control: string; record: Palette['primary']; figure: { base: string; muscle: string } }
+  interface PaletteOptions { control?: string; record?: PaletteOptions['primary']; figure?: { base: string; muscle: string } }
 }
 
 const ground = '#0D0F12';
@@ -17,6 +17,9 @@ const text = '#F5F7FA';
 const muted = '#9CA3AF';
 const lime = '#C4F948';
 const onLime = '#11150A';
+// The unlit body of the muscle figure: silhouette, then muscles.
+const figureBase = '#2E343D';
+const figureMuscle = '#444C57';
 
 export const pageWidth = { detail: 760, wide: 1120 };
 export const railWidth = 88;
@@ -29,6 +32,14 @@ export const touchTarget = 44;
 export const dockHeight = 'var(--dock-height, 0px)';
 
 /** The one container treatment: a tonal step up from the ground, with no border or shadow. */
+/** Desktop screens tall enough to scroll their panes instead of the whole page. */
+export const paneQuery = '@media (min-width: 900px) and (min-height: 600px)';
+/** Phones tall enough to keep a screen header in view while the rest scrolls. */
+export const stickyHeaderQuery = '@media (max-width: 899.95px) and (min-height: 500px)';
+
+/** Phones held sideways: too short for the artwork and a workout's sets at once. */
+export const shortPhoneQuery = '@media (max-width: 899.95px) and (max-height: 499.95px)';
+
 export const surface = { bgcolor: 'background.paper', borderRadius: '16px' } as const;
 
 const easeOut = 'cubic-bezier(.2, .8, .2, 1)';
@@ -43,6 +54,7 @@ export const theme = createTheme({
     text: { primary: text, secondary: muted },
     divider: line,
     control,
+    figure: { base: figureBase, muscle: figureMuscle },
     error: { main: '#FF6262', contrastText: ground },
     success: { main: '#3FCFA3', contrastText: ground },
     warning: { main: '#FF9F5A', contrastText: ground },
@@ -99,6 +111,8 @@ export const theme = createTheme({
         outlinedPrimary: { borderColor: control, color: text, '&:hover': { borderColor: text, backgroundColor: 'transparent' } },
         textPrimary: { color: text, '&:hover': { backgroundColor: raised } },
       },
+      // The quiet filled button: a choice or adjustment that must not compete with the lime action.
+      variants: [{ props: { color: 'inherit', variant: 'contained' }, style: { backgroundColor: raised, color: text, '&:hover': { backgroundColor: line } } }],
     },
     MuiIconButton: {
       styleOverrides: { root: { borderRadius: 12, '&:hover': { backgroundColor: raised } } },

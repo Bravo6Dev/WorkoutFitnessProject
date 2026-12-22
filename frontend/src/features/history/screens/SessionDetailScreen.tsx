@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../../api/client';
 import { deleteSession, type Session } from '../../../api/sessions';
-import { getRecords, type PersonalRecord } from '../../../api/stats';
+import { getRecords } from '../../../api/stats';
 import { BackLink } from '../../../components/BackLink';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { PageHeader } from '../../../components/PageHeader';
@@ -11,6 +11,7 @@ import { useSnackbar } from '../../../components/feedback/snackbar-context';
 import { PersonalBestMark } from '../../../components/session/PersonalBestMark';
 import { formatDate } from '../../../utils/dates';
 import { formatKg, formatNumber } from '../../../utils/formatNumber';
+import { recordSetLabels } from '../../../utils/recordSetLabels';
 import { HistoryLoadState } from '../components/HistoryLoadState';
 import { SessionExerciseTitle } from '../components/SessionExerciseTitle';
 import { useHistoryQuery, useSession } from '../hooks/useHistoryQuery';
@@ -111,22 +112,4 @@ function SessionResults({ session }: { session: Session }) {
       </ConfirmDialog>
     </>
   );
-}
-
-function recordSetLabels(sets: Session['exercises'][number]['sets'], sessionId: number, record?: PersonalRecord) {
-  const labels = new Map<number, string[]>();
-  if (!record) return labels;
-  const { bestWeight, bestReps, bestVolume } = record;
-  const byId = [...sets].sort((left, right) => left.id - right.id);
-  const matches = [
-    ['weight', bestWeight, byId.find((set) => set.weight === bestWeight.value && set.reps === bestWeight.reps)],
-    ['reps', bestReps, byId.find((set) => set.reps === bestReps.value && set.weight === bestReps.weight)],
-    ['set volume', bestVolume, byId.find((set) => set.volume === bestVolume.value && set.weight === bestVolume.weight && set.reps === bestVolume.reps)],
-  ] as const;
-  for (const [label, metric, set] of matches) {
-    if (metric.sessionId === sessionId && metric.value > 0 && set) {
-      labels.set(set.id, [...(labels.get(set.id) ?? []), label]);
-    }
-  }
-  return labels;
 }
