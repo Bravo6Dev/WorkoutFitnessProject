@@ -32,7 +32,7 @@ export function AuthFrame({ title, alternate, children }: Props) {
         <Box sx={{ minWidth: 0 }}>
           <Typography component="p" sx={{ typography: { xs: 'h2', md: 'h1' }, overflowWrap: 'anywhere' }}>{productName}</Typography>
           <Typography color="text.secondary" sx={{ display: { xs: 'none', md: 'block' }, mt: 1.5 }}>
-            Log your workouts set by set, then review your records and progress.
+            Browse the exercise library and add your own exercises.
           </Typography>
           {/* A set height holds the figure's place, so the form never moves when the paths arrive. */}
           <Box sx={{ mt: { xs: 1.5, md: 4 }, height: { xs: 'clamp(128px, 23vh, 160px)', md: 'clamp(360px, calc(100dvh - 260px), 480px)' } }}>

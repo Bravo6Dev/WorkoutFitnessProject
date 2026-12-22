@@ -1,23 +1,13 @@
 import { useState } from 'react';
 import { Box, Container, Link } from '@mui/material';
-import { Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from '../../features/auth';
-import { draftKey, readDraft, ResumeBar } from '../../features/workout';
-import { dockHeight, pageWidth, paneQuery, railWidth, touchTarget } from '../../theme';
+import { Outlet } from 'react-router-dom';
+import { dockHeight, pageWidth, railWidth, touchTarget } from '../../theme';
 import { BodySprite } from '../exercise/MuscleFigure';
 import { DesktopNav } from './DesktopNav';
-import { currentSection } from './destinations';
 import { DockContext } from './dock-context';
-import { MobileNav } from './MobileNav';
 import { useDockHeight } from './useDockHeight';
 
 export function AppShell() {
-  const { user } = useAuth();
-  const { pathname } = useLocation();
-  const storageKey = user && currentSection(pathname) !== '/workout' ? draftKey(user.id) : null;
-  const resuming = storageKey !== null && readDraft(storageKey) !== null;
-  // Home and the live workout lay out their own full-width panes.
-  const fullBleed = currentSection(pathname) === '/workout';
   const [stack, setStack] = useState<HTMLElement | null>(null);
   const [dock, setDock] = useState<HTMLElement | null>(null);
   useDockHeight(stack);
@@ -44,21 +34,13 @@ export function AppShell() {
         id="main-content"
         tabIndex={-1}
         maxWidth={false}
-        disableGutters={fullBleed}
         sx={(theme) => ({
           '&:focus': { outline: 'none' },
           minWidth: 0,
-          ...(fullBleed ? {
-            display: 'flex',
-            flexDirection: 'column',
-            pb: dockHeight,
-            [paneQuery]: { height: '100dvh' },
-          } : {
-            maxWidth: `calc(${pageWidth.wide}px + ${theme.spacing(10)})`,
-            px: { xs: 2, sm: 3, md: 5 },
-            pt: { xs: 1.5, md: 4 },
-            pb: `calc(${dockHeight} + ${theme.spacing(4)})`,
-          }),
+          maxWidth: `calc(${pageWidth.wide}px + ${theme.spacing(10)})`,
+          px: { xs: 2, sm: 3, md: 5 },
+          pt: { xs: 1.5, md: 4 },
+          pb: `calc(${dockHeight} + ${theme.spacing(4)})`,
         })}
       >
         <DockContext.Provider value={dock}>
@@ -67,8 +49,6 @@ export function AppShell() {
       </Container>
       <Box ref={setStack} sx={{ position: 'fixed', bottom: 0, left: { xs: 0, md: railWidth }, right: 0, zIndex: 'appBar' }}>
         <div ref={setDock} />
-        {resuming && <ResumeBar storageKey={storageKey} />}
-        <MobileNav />
       </Box>
     </Box>
   );
