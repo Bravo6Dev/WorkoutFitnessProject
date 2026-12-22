@@ -9,6 +9,8 @@ export function PasswordField(props: TextFieldProps) {
     <TextField
       {...props}
       type={visible ? 'text' : 'password'}
+      // A long label resting in an empty field is cut off at large text sizes unless it is capped by the screen width.
+      sx={{ '& .MuiInputLabel-root:not(.MuiInputLabel-shrink)': { fontSize: 'min(1rem, 4.5vw)', lineHeight: '1.4375rem' } }}
       slotProps={{
         input: {
           endAdornment: (

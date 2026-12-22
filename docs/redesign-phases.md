@@ -8,11 +8,5 @@ Delivery order for the redesign described in [ADR 0002](adr/0002-dark-athletic-r
 | 2 | Home, live workout, rest timer, exercise imagery | Done |
 | 3 | Library and routines | Done |
 | 4 | History and statistics | Done |
-| 5 | Login, registration and account | Next |
-| 6 | Whole-app polish | |
-
-## Findings held for a later phase
-
-### Phase 5: login, registration and account
-
-- Login lacks product character.
+| 5 | Login, registration and account | Done |
+| 6 | Whole-app polish | Next |

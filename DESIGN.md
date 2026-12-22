@@ -281,6 +281,13 @@ Flat. Depth is tonal: ground, surface, raised. MUI's default shadows remain only
 - A section without data shows one line of text, never empty axes.
 - Personal records are a list on phones and a table from 900px. Their figures are plain text; gold stays on the PB badge.
 
+### Log in and register
+- The muscle figure, front and back with a few muscles lit, is the product's picture: beside the form from 900px, cropped above it on phones. It is hidden from screen readers and its space is reserved.
+- Both screens share one frame placed from the top, so the fields don't jump between them.
+
+### Account
+- Who is signed in comes first, then titled sections, with the title beside its fields from 900px. Save name is the only lime button, and only once the name has changed. Log out is outlined; artwork credits come last.
+
 ### Sheet
 - A task over the current screen: bottom sheet on phones, dialog from 900px.
 

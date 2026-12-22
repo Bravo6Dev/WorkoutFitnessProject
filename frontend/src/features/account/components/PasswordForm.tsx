@@ -1,9 +1,10 @@
-import { Alert, Button, Stack, Typography } from '@mui/material';
+import { Alert, Button, Stack } from '@mui/material';
 import { changePassword, type PasswordChange } from '../../../api/account';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
 import { PasswordField } from '../../../components/forms/PasswordField';
 import { useApiForm } from '../../../components/forms/useApiForm';
 import { validateConfirmation, validatePassword } from '../../auth';
+import { AccountSection } from './AccountSection';
 
 const initialValues = { currentPassword: '', newPassword: '', newPasswordConfirmation: '' };
 
@@ -25,8 +26,7 @@ export function PasswordForm() {
   const form = useApiForm(initialValues);
 
   return (
-    <Stack component="section" aria-labelledby="password-heading" spacing={2}>
-      <Typography id="password-heading" variant="h2">Change password</Typography>
+    <AccountSection id="password-heading" title="Change password">
       <Stack
         component="form"
         spacing={2.5}
@@ -60,8 +60,9 @@ export function PasswordForm() {
           autoComplete="new-password"
           {...form.field('newPasswordConfirmation')}
         />
-        <Button type="submit" variant="contained" loading={form.pending}>Change password</Button>
+        {/* Outlined so the page's one lime button is Save name, which lights only once the name has changed. */}
+        <Button type="submit" variant="outlined" loading={form.pending}>Change password</Button>
       </Stack>
-    </Stack>
+    </AccountSection>
   );
 }

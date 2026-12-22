@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Skeleton, Stack } from '@mui/material';
+import { Alert, Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/shell/AppShell';
@@ -9,6 +9,7 @@ import { HistoryScreen, SessionDetailScreen, SessionEditScreen } from './feature
 import { LibraryScreen } from './features/library';
 import { RoutineDetailScreen, RoutineEditorScreen, RoutineListScreen } from './features/routines';
 import { WorkoutScreen } from './features/workout';
+import { productName } from './product';
 import { pageWidth } from './theme';
 
 const StatsScreen = lazy(() => import('./features/stats').then(({ StatsScreen }) => ({ default: StatsScreen })));
@@ -18,18 +19,21 @@ export function App() {
   useScrollReset();
   if (checking || checkError) {
     return (
-      <Box component="main" sx={{ p: 3, maxWidth: 520, mx: 'auto', mt: 6 }}>
-        {checking ? (
-          <Stack spacing={1} role="status" aria-label="Loading your account" aria-busy="true">
-            <Skeleton width="55%" height={48} />
-            <Skeleton height={40} />
-            <Skeleton height={40} />
-          </Stack>
-        ) : (
-          <Alert severity="error" action={<Button color="inherit" onClick={retry}>Retry</Button>}>
-            {checkError}
-          </Alert>
-        )}
+      <Box component="main" sx={{ minHeight: '100dvh', display: 'grid', placeContent: 'center', gridTemplateColumns: 'minmax(0, 420px)', justifyContent: 'center', p: 3 }}>
+        <Stack spacing={3} alignItems="center" textAlign="center">
+          <Typography component="p" variant="h2">{productName}</Typography>
+          {checking ? (
+            <Stack alignItems="center" role="status" aria-label="Loading your account" aria-busy="true" sx={{ width: 1 }}>
+              <Skeleton width="60%" />
+              <Skeleton width="40%" />
+            </Stack>
+          ) : (
+            <>
+              <Alert severity="error" sx={{ textAlign: 'left' }}>{checkError}</Alert>
+              <Button variant="contained" onClick={retry}>Retry</Button>
+            </>
+          )}
+        </Stack>
       </Box>
     );
   }
