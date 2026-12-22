@@ -271,6 +271,16 @@ Flat. Depth is tonal: ground, surface, raised. MUI's default shadows remain only
 - Editor: large kg and reps fields per set. The set number opens Move up and Move down; the exercise's options menu holds Move and Remove. Removals act at once with Undo; Cancel asks only when something changed.
 - On phones Start workout and Save routine sit in the bottom dock. Start drops to outlined while a workout runs.
 
+### History
+- The list groups workouts by month, one surface each. A row is one link: day, name, then sets, reps and volume, which become columns with heads from 900px.
+- A workout's review has no lime button: totals, then its personal records, then each exercise with its sets, a closing workout total, and a quiet "Delete workout". Editing uses the same rows and menus as the routine editor.
+
+### Stats
+- The period is a radio group drawn as chips that wrap; the selected one is lime. Changing it keeps the previous figures dimmed until the new ones arrive.
+- One lime series per chart, one y axis, no legend. Bars are at most 24px wide with 4px tops. Each chart has a visually hidden table with the same figures.
+- A section without data shows one line of text, never empty axes.
+- Personal records are a list on phones and a table from 900px. Their figures are plain text; gold stays on the PB badge.
+
 ### Sheet
 - A task over the current screen: bottom sheet on phones, dialog from 900px.
 

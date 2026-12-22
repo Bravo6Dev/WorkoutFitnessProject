@@ -1,98 +1,63 @@
-import { ArrowDown, ArrowUp, X } from 'lucide-react';
-import { Alert, Box, Button, IconButton, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
-import type { FieldErrors } from '../../../api/client';
-import { SetFields } from '../../../components/session/SetFields';
-import { surface } from '../../../theme';
+import { Alert, Box, Button, Typography } from '@mui/material';
+import { ArrowDown, ArrowUp, Ellipsis, Plus, Trash2 } from 'lucide-react';
+import { ActionMenu } from '../../../components/ActionMenu';
+import { EditorSetRow } from '../../../components/sets/EditorSetRow';
+import { setColumns } from '../../../components/sets/setColumns';
 import { maxEntries } from '../../../utils/sessionInput';
-import { moveItem, type SessionExerciseDraft } from '../utils/sessionDraft';
+import type { SessionEditor } from '../hooks/useSessionEditor';
+import type { SessionExerciseDraft } from '../utils/sessionDraft';
 import { SessionExerciseTitle } from './SessionExerciseTitle';
 
-const touch = { width: 44, height: 44 };
-
-function OrderButtons({ label, index, count, disabled, onMove }: {
-  label: string;
-  index: number;
-  count: number;
-  disabled: boolean;
-  onMove: (offset: -1 | 1) => void;
-}) {
-  return (
-    <>
-      <IconButton sx={touch} disabled={disabled || index === 0} aria-label={`Move ${label} up`} onClick={() => onMove(-1)}>
-        <ArrowUp />
-      </IconButton>
-      <IconButton sx={touch} disabled={disabled || index === count - 1} aria-label={`Move ${label} down`} onClick={() => onMove(1)}>
-        <ArrowDown />
-      </IconButton>
-    </>
-  );
-}
-
-export function SessionExerciseEditor({ exercise, index, count, fields, disabled, onMove, onRemove, onRemoveSet, onChange }: {
+export function SessionExerciseEditor({ exercise, index, editor }: {
   exercise: SessionExerciseDraft;
   index: number;
-  count: number;
-  fields: FieldErrors;
-  disabled: boolean;
-  onMove: (offset: -1 | 1) => void;
-  onRemove: () => void;
-  onRemoveSet: (id: number) => void;
-  onChange: (sets: SessionExerciseDraft['sets'], field?: string) => void;
+  editor: SessionEditor;
 }) {
-  const path = `exercises.${exercise.id}`;
+  const { fields, saving } = editor;
+  const { id, name, sets } = exercise;
+  const path = `exercises.${id}`;
   const exerciseError = fields[`${path}.exerciseId`] || fields[`${path}.sets`] || fields[path];
-  const headingId = `edit-exercise-${exercise.id}`;
-  const atLimit = exercise.sets.length >= maxEntries;
+  const headingId = `edit-exercise-${id}`;
 
   return (
-    <Box component="section" aria-labelledby={headingId} sx={{ minWidth: 0, ...surface, p: { xs: 1, sm: 2 } }}>
-      <Stack direction="row" useFlexGap flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={1}>
-        <SessionExerciseTitle exercise={exercise} headingId={headingId} />
-        <Stack direction="row" useFlexGap flexWrap="wrap" alignItems="center">
-          <OrderButtons label={exercise.name} index={index} count={count} disabled={disabled} onMove={onMove} />
-          <Button color="error" disabled={disabled} onClick={onRemove} aria-label={`Remove ${exercise.name}`}>Remove exercise</Button>
-        </Stack>
-      </Stack>
-      {exerciseError && <Alert severity="error">{exerciseError}</Alert>}
-      <TableContainer role="region" aria-label={`${exercise.name} editable sets`} tabIndex={0}>
-        <Table size="small" aria-label={`${exercise.name} sets`} sx={{ minWidth: 280, tableLayout: 'fixed', '& .MuiTableCell-root': { px: { xs: 0.5, sm: 1.5 } } }}>
-          <TableHead>
-            <TableRow>
-              <TableCell sx={{ width: { xs: 34, sm: 56 } }}>Set</TableCell>
-              <TableCell align="right">kg *</TableCell>
-              <TableCell align="right">Reps *</TableCell>
-              <TableCell align="right" sx={{ width: { xs: 140, sm: 156 } }}>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {exercise.sets.map((set, setIndex) => {
-              const label = `${exercise.name} set ${setIndex + 1}`;
-              const setPath = `${path}.sets.${set.id}`;
-              return (
-                <TableRow key={set.id}>
-                  <TableCell component="th" scope="row" sx={{ verticalAlign: 'top', pt: 2 }}>{setIndex + 1}</TableCell>
-                  <SetFields set={set} label={label} path={setPath} fields={fields} disabled={disabled} required
-                    onChange={(field, value) => onChange(exercise.sets.map((row) => row.id === set.id ? { ...row, [field]: value } : row), `${setPath}.${field}`)} />
-                  <TableCell align="right" sx={{ verticalAlign: 'top', whiteSpace: 'nowrap' }}>
-                    <OrderButtons label={label} index={setIndex} count={exercise.sets.length} disabled={disabled}
-                      onMove={(offset) => onChange(moveItem(exercise.sets, setIndex, offset))} />
-                    <IconButton sx={touch} disabled={disabled || exercise.sets.length <= 1} aria-label={`Remove ${label}`} onClick={() => onRemoveSet(set.id)}>
-                      <X />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      <Stack direction="row" flexWrap="wrap" alignItems="center" gap={1}>
-        <Button disabled={disabled || atLimit} onClick={() => {
-          const id = Math.max(0, ...exercise.sets.map((set) => set.id)) + 1;
-          onChange([...exercise.sets, { id, weight: '', reps: '' }], `${path}.sets`);
-        }}>Add set</Button>
-        {atLimit && <Typography variant="caption" color="text.secondary">50-set limit reached</Typography>}
-      </Stack>
+    <Box component="li" aria-labelledby={headingId} sx={{ px: { xs: 1.5, sm: 2 }, py: 2 }}>
+      <SessionExerciseTitle exercise={exercise} headingId={headingId} action={(
+        <Box sx={{ mr: -0.5 }}>
+          <ActionMenu label={`Options for ${name}`} focusId={`exercise-menu-${id}`} disabled={saving} actions={[
+            { label: 'Move up', icon: <ArrowUp />, disabled: index === 0, onClick: () => editor.moveExercise(index, -1) },
+            { label: 'Move down', icon: <ArrowDown />, disabled: index === editor.draft.exercises.length - 1, onClick: () => editor.moveExercise(index, 1) },
+            { label: 'Remove', icon: <Trash2 />, danger: true, onClick: () => editor.setRemoval(exercise) },
+          ]}>
+            <Ellipsis aria-hidden />
+          </ActionMenu>
+        </Box>
+      )} />
+      {exerciseError && <Alert severity="error" sx={{ mt: 1.5 }}>{exerciseError}</Alert>}
+      <Box aria-hidden sx={{ ...setColumns, mt: 1.5, color: 'text.secondary', typography: 'caption', fontWeight: 600 }}>
+        <span>Set</span><span>kg *</span><span>Reps *</span><span />
+      </Box>
+      <Box component="ol" aria-label={`Sets for ${name}`} sx={{ m: 0, p: 0, listStyle: 'none' }}>
+        {sets.map((set, setIndex) => {
+          const label = `${name} set ${setIndex + 1}`;
+          const setPath = `${path}.sets.${set.id}`;
+          const cell = (field: 'weight' | 'reps', unit: string) => ({
+            value: set[field], error: fields[`${setPath}.${field}`], label: `${label} ${unit}`, focusId: `${setPath}.${field}`,
+            onChange: (value: string) => editor.editSet(id, set.id, field, value),
+          });
+          return (
+            <EditorSetRow key={set.id} label={label} focusKey={`${id}-${set.id}`} errorId={`${setPath}.error`} index={setIndex} count={sets.length} disabled={saving}
+              weight={cell('weight', 'weight in kg')} reps={cell('reps', 'reps')}
+              onMove={(direction) => editor.moveSet(exercise, setIndex, direction)}
+              onRemove={() => editor.removeSet(exercise, setIndex)} />
+          );
+        })}
+      </Box>
+      <Button color="inherit" fullWidth startIcon={<Plus />} aria-label={`Add set to ${name}`} data-focus={`add-set-${id}`}
+        disabled={saving || sets.length >= maxEntries} onClick={() => editor.addSet(id)}
+        sx={{ mt: 0.5, color: 'text.secondary', '&:hover': { color: 'text.primary', bgcolor: 'background.raised' } }}>Add set</Button>
+      {sets.length >= maxEntries && (
+        <Typography variant="caption" component="p" color="text.secondary" textAlign="center">50-set limit reached</Typography>
+      )}
     </Box>
   );
 }

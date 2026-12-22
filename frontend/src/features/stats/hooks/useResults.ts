@@ -21,5 +21,7 @@ export function useResults<Result>(load: (signal: AbortSignal) => Promise<Result
   }, [attempt, fallback, load]);
 
   const current = response?.load === load && response.attempt === attempt ? response.outcome : undefined;
-  return { data: current?.data, error: current?.error, loading: current === undefined, retry: () => setAttempt((value) => value + 1) };
+  // The last result of an earlier request, for screens that keep it in view while the next one loads.
+  const previous = current === undefined ? response?.outcome.data : undefined;
+  return { data: current?.data, previous, error: current?.error, loading: current === undefined, retry: () => setAttempt((value) => value + 1) };
 }

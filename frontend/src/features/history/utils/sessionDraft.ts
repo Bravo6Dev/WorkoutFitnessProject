@@ -12,6 +12,7 @@ export interface SessionExerciseDraft {
   name: string;
   muscleGroup: Session['exercises'][number]['exercise']['muscleGroup'];
   deleted: boolean;
+  isSystem: boolean;
   sets: SessionSetDraft[];
 }
 
@@ -21,10 +22,15 @@ export function createSessionDraft(session: Session) {
     sessionDate: session.sessionDate,
     notes: session.notes ?? '',
     exercises: session.exercises.map(({ exercise, sets }): SessionExerciseDraft => ({
-      id: exercise.id, name: exercise.name, muscleGroup: exercise.muscleGroup, deleted: exercise.deleted,
+      id: exercise.id, name: exercise.name, muscleGroup: exercise.muscleGroup, deleted: exercise.deleted, isSystem: exercise.isSystem,
       sets: sets.map(({ id, weight, reps }) => ({ id, weight: String(weight), reps: String(reps) })),
     })),
   };
+}
+
+/** Comparable form of what a draft would save, ignoring the ids that only identify set rows on screen. */
+export function sessionSnapshot({ name, sessionDate, notes, exercises }: ReturnType<typeof createSessionDraft>) {
+  return JSON.stringify([name, sessionDate, notes, exercises.map(({ id, sets }) => [id, sets.map(({ weight, reps }) => [weight, reps])])]);
 }
 
 export function prepareSessionUpdate({ name, sessionDate, notes, exercises }: ReturnType<typeof createSessionDraft>) {

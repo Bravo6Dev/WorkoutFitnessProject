@@ -1,11 +1,11 @@
 import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, Ellipsis, Plus, Trash2 } from 'lucide-react';
 import type { FieldErrors } from '../../../api/client';
+import { ActionMenu } from '../../../components/ActionMenu';
 import { ExerciseTile } from '../../../components/exercise/ExerciseTile';
+import { EditorSetRow } from '../../../components/sets/EditorSetRow';
+import { setColumns } from '../../../components/sets/setColumns';
 import { routineLimit, type ExerciseDraft } from '../routineDraft';
-import { ActionMenu } from './ActionMenu';
-import { setColumns } from './setColumns';
-import { TargetSetRow } from './TargetSetRow';
 
 export interface EditorActions {
   editRest: (exerciseId: number, value: string) => void;
@@ -71,12 +71,20 @@ export function RoutineExerciseEditor({ entry, index, count, pending, errors, ac
         <span>Set</span><span>kg</span><span>Reps</span><span />
       </Box>
       <Box component="ol" aria-label={`Target sets for ${name}`} sx={{ m: 0, p: 0, listStyle: 'none' }}>
-        {sets.map((set, setIndex) => (
-          <TargetSetRow key={set.key} exerciseId={id} exerciseName={name} set={set} index={setIndex} count={sets.length} disabled={pending} errors={errors}
-            onChange={(field, value) => actions.editSet(id, set.key, field, value)}
-            onMove={(direction) => actions.moveSet(id, set.key, direction)}
-            onRemove={() => actions.removeSet(id, set.key)} />
-        ))}
+        {sets.map((set, setIndex) => {
+          const label = `${name} set ${setIndex + 1}`;
+          const setPath = `${path}.sets.${set.key}`;
+          const cell = (field: 'targetWeight' | 'targetReps', unit: string) => ({
+            value: set[field], error: errors[`${setPath}.${field}`], label: `${label} ${unit}`, focusId: `${setPath}.${field}`,
+            onChange: (value: string) => actions.editSet(id, set.key, field, value),
+          });
+          return (
+            <EditorSetRow key={set.key} label={label} focusKey={`${id}-${set.key}`} errorId={`${setPath}.error`} index={setIndex} count={sets.length} disabled={pending}
+              weight={cell('targetWeight', 'target kg')} reps={cell('targetReps', 'target reps')}
+              onMove={(direction) => actions.moveSet(id, set.key, direction)}
+              onRemove={() => actions.removeSet(id, set.key)} />
+          );
+        })}
       </Box>
       <Button color="inherit" fullWidth startIcon={<Plus />} aria-label={`Add set to ${name}`} data-focus={`add-set-${id}`}
         disabled={pending || sets.length >= routineLimit} onClick={() => actions.addSet(id)}

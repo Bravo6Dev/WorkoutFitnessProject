@@ -1,4 +1,5 @@
-import { Alert, Button, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { Alert, Box, Button, Skeleton, Stack, Typography } from '@mui/material';
+import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../../api/client';
@@ -8,12 +9,12 @@ import { BackLink } from '../../../components/BackLink';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { PageHeader } from '../../../components/PageHeader';
 import { useSnackbar } from '../../../components/feedback/snackbar-context';
-import { PersonalBestMark } from '../../../components/session/PersonalBestMark';
 import { formatDate } from '../../../utils/dates';
-import { formatKg, formatNumber } from '../../../utils/formatNumber';
+import { formatKg, formatNumber, plural } from '../../../utils/formatNumber';
 import { recordSetLabels } from '../../../utils/recordSetLabels';
 import { HistoryLoadState } from '../components/HistoryLoadState';
-import { SessionExerciseTitle } from '../components/SessionExerciseTitle';
+import { SessionExerciseResult } from '../components/SessionExerciseResult';
+import { SessionRecords } from '../components/SessionRecords';
 import { useHistoryQuery, useSession } from '../hooks/useHistoryQuery';
 
 export function SessionDetailScreen() {
@@ -27,8 +28,15 @@ function SessionDetail({ id }: { id: string }) {
   return (
     <Stack spacing={2.5}>
       <BackLink to="/history">Back to history</BackLink>
-      <PageHeader title={session?.name ?? 'Workout details'} description={session && formatDate(session.sessionDate)} />
-      {session ? <SessionResults session={session} /> : <HistoryLoadState error={error} retry={retry} label="Loading workout" />}
+      <PageHeader title={session?.name ?? 'Workout details'} description={session && formatDate(session.sessionDate)}
+        action={session && <Button component={Link} to={`/history/${session.id}/edit`} variant="outlined" startIcon={<Pencil aria-hidden />}>Edit</Button>} />
+      {session ? <SessionResults session={session} /> : (
+        <HistoryLoadState error={error} retry={retry} label="Loading workout">
+          <Skeleton variant="rectangular" height={64} />
+          <Skeleton variant="rectangular" height={240} />
+          <Skeleton variant="rectangular" height={240} />
+        </HistoryLoadState>
+      )}
     </Stack>
   );
 }
@@ -38,6 +46,9 @@ function SessionResults({ session }: { session: Session }) {
   const notify = useSnackbar();
   const { data: records } = useHistoryQuery(getRecords, 'Could not load personal records.');
   const recordsByExercise = new Map(records?.map((record) => [record.exercise.id, record]));
+  const entries = session.exercises.map((entry) => ({
+    entry, personalBests: recordSetLabels(entry.sets, session.id, recordsByExercise.get(entry.exercise.id)),
+  }));
   const [confirm, setConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -56,55 +67,36 @@ function SessionResults({ session }: { session: Session }) {
     }
   }
 
+  const totals = [
+    { label: session.setCount === 1 ? 'Set' : 'Sets', value: formatNumber(session.setCount) },
+    { label: session.repCount === 1 ? 'Rep' : 'Reps', value: formatNumber(session.repCount) },
+    { label: 'Total volume', value: formatKg(session.volume) },
+  ];
+
   return (
     <>
-      <Stack direction="row" gap={1}>
-        <Button component={Link} to={`/history/${session.id}/edit`} variant="contained">Edit</Button>
-        <Button color="error" onClick={() => { setDeleteError(''); setConfirm(true); }}>Delete</Button>
+      <Stack component="dl" direction="row" useFlexGap flexWrap="wrap" columnGap={5} rowGap={1.5}
+        sx={{ m: 0, py: 1.5, borderTop: 1, borderBottom: 1, borderColor: 'divider' }}>
+        {totals.map(({ label, value }) => (
+          <Box key={label} sx={{ display: 'flex', flexDirection: 'column-reverse' }}>
+            <Typography component="dt" variant="body2" color="text.secondary">{label}</Typography>
+            <Typography component="dd" variant="h2" sx={{ m: 0 }}>{value}</Typography>
+          </Box>
+        ))}
       </Stack>
-      <Typography color="text.secondary">
-        {formatNumber(session.setCount)} {session.setCount === 1 ? 'set' : 'sets'} · {formatNumber(session.repCount)} {session.repCount === 1 ? 'rep' : 'reps'} · {formatKg(session.volume)} total volume
-      </Typography>
-      {session.notes && <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{session.notes}</Typography>}
-      {session.exercises.map(({ id, exercise, sets, volume }) => {
-        const personalBests = recordSetLabels(sets, session.id, recordsByExercise.get(exercise.id));
-        return (
-        <Stack component="section" key={id} spacing={1} aria-labelledby={`saved-exercise-${id}`}>
-          <SessionExerciseTitle exercise={exercise} headingId={`saved-exercise-${id}`} />
-          <TableContainer sx={{ bgcolor: 'background.paper' }}>
-            <Table size="small" aria-label={`${exercise.name} sets`} sx={{ '& .MuiTableCell-root': { px: { xs: 1, sm: 2 } } }}>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Set</TableCell>
-                  <TableCell align="right">kg</TableCell>
-                  <TableCell align="right">Reps</TableCell>
-                  <TableCell align="right">Volume</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {sets.map((set) => (
-                  <TableRow key={set.id}>
-                    <TableCell component="th" scope="row">
-                      <Stack direction="row" alignItems="center" gap={1}>
-                        {set.position}
-                        {personalBests.has(set.id) && <PersonalBestMark label={`Personal record: ${personalBests.get(set.id)?.join(', ')}`} />}
-                      </Stack>
-                    </TableCell>
-                    <TableCell align="right">{formatNumber(set.weight)}</TableCell>
-                    <TableCell align="right">{formatNumber(set.reps)}</TableCell>
-                    <TableCell align="right">{formatKg(set.volume)}</TableCell>
-                  </TableRow>
-                ))}
-                <TableRow>
-                  <TableCell component="th" scope="row" colSpan={3}>Exercise volume</TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 700 }}>{formatKg(volume)}</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Stack>
-        );
-      })}
+      <SessionRecords records={entries.filter(({ personalBests }) => personalBests.size).map(({ entry, personalBests }) => ({
+        id: entry.id, name: entry.exercise.name, bests: [...personalBests.values()].flat(),
+      }))} />
+      {session.notes && <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxWidth: '70ch' }}>{session.notes}</Typography>}
+      {entries.map(({ entry, personalBests }) => <SessionExerciseResult key={entry.id} entry={entry} personalBests={personalBests} />)}
+      <Box sx={{ borderTop: 1, borderColor: 'divider', pt: 2 }}>
+        <Typography variant="h2">Workout total: {formatKg(session.volume)}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {plural(session.exercises.length, 'exercise')}, {plural(session.setCount, 'set')}, {plural(session.repCount, 'rep')}
+        </Typography>
+        <Button color="error" startIcon={<Trash2 aria-hidden />} sx={{ mt: 3, ml: -2 }}
+          onClick={() => { setDeleteError(''); setConfirm(true); }}>Delete workout</Button>
+      </Box>
       <ConfirmDialog open={confirm} title="Delete this workout permanently?"
         description="Its sets will be removed from your history and statistics. Exercises stay in your library."
         confirmLabel="Delete workout" pending={deleting} onCancel={() => setConfirm(false)} onConfirm={() => void remove()}>

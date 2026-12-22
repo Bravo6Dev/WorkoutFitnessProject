@@ -7,21 +7,11 @@ Delivery order for the redesign described in [ADR 0002](adr/0002-dark-athletic-r
 | 1 | Foundation: theme, navigation, icons, resume bar, wording | Done |
 | 2 | Home, live workout, rest timer, exercise imagery | Done |
 | 3 | Library and routines | Done |
-| 4 | History and statistics | Next |
-| 5 | Login, registration and account | |
+| 4 | History and statistics | Done |
+| 5 | Login, registration and account | Next |
 | 6 | Whole-app polish | |
 
 ## Findings held for a later phase
-
-### Phase 4: history and statistics
-
-- Empty chart states are oversized: a period without workouts still draws a full-height chart with axes around one line of text. Give each section one compact empty state instead.
-- Headings skip from h1 to h3 on Stats.
-- The period toggle overflows by 28px at 390px with 200% text.
-- The records "Open" button is 28px.
-- Edit is a lime primary on the review page.
-- The review page has a flat ending.
-- History clips the Volume column on a phone at 200% text.
 
 ### Phase 5: login, registration and account
 

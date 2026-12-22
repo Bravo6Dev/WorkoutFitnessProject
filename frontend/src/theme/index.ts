@@ -139,7 +139,8 @@ export const theme = createTheme({
           warning: createElement(TriangleAlert),
           info: createElement(Info),
         },
-        slots: { closeIcon: X },
+        // Wrapped because MUI passes its own props, which Lucide would put on the svg.
+        slots: { closeIcon: () => createElement(X) },
       },
       styleOverrides: {
         root: { borderRadius: 12 },
@@ -156,7 +157,6 @@ export const theme = createTheme({
         head: { color: muted, fontSize: '0.8125rem', fontWeight: 600 },
       },
     },
-    MuiToggleButton: { styleOverrides: { root: { textTransform: 'none', color: muted } } },
     MuiBottomNavigation: { styleOverrides: { root: { backgroundColor: 'transparent' } } },
     MuiBottomNavigationAction: {
       styleOverrides: {

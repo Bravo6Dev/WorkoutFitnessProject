@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { ButtonBase, ListItemIcon, Menu, MenuItem } from '@mui/material';
-import { touchTarget } from '../../../theme';
+import { touchTarget } from '../theme';
 
 export interface MenuAction {
   label: string;

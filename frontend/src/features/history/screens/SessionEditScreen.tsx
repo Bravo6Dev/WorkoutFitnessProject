@@ -1,23 +1,24 @@
-import { Alert, Button, Stack, TextField, Typography } from '@mui/material';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ApiError, type FieldErrors } from '../../../api/client';
-import { updateSession, type Session } from '../../../api/sessions';
+import { useState } from 'react';
+import { Alert, Box, Button, Stack, TextField, Typography, useMediaQuery } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { visuallyHidden } from '@mui/utils';
+import { Plus } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import type { Session } from '../../../api/sessions';
+import { BackLink } from '../../../components/BackLink';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { EmptyState } from '../../../components/EmptyState';
 import { PageHeader } from '../../../components/PageHeader';
-import { BackLink } from '../../../components/BackLink';
-import { useErrorFocus } from '../../../components/forms/useErrorFocus';
-import { useSnackbar } from '../../../components/feedback/snackbar-context';
 import { SessionExercisePicker } from '../../../components/session/SessionExercisePicker';
-import { localToday, maxEntries, remapSessionErrors } from '../../../utils/sessionInput';
-import type { Exercise } from '../../library';
+import { Dock } from '../../../components/shell/Dock';
+import { dockHeight, surface } from '../../../theme';
+import { localToday, maxEntries } from '../../../utils/sessionInput';
 import { HistoryLoadState } from '../components/HistoryLoadState';
 import { SessionExerciseEditor } from '../components/SessionExerciseEditor';
 import { useSession } from '../hooks/useHistoryQuery';
-import { createSessionDraft, moveItem, prepareSessionUpdate, type SessionExerciseDraft } from '../utils/sessionDraft';
+import { useSessionEditor } from '../hooks/useSessionEditor';
 
-type Removal = { exercise: SessionExerciseDraft; setId?: number };
+const formId = 'workout-editor';
 
 export function SessionEditScreen() {
   const { id = '' } = useParams();
@@ -32,8 +33,8 @@ function SessionEdit({ id }: { id: string }) {
       <PageHeader title="Edit workout" />
       {session ? <SessionForm session={session} /> : (
         <>
-          <HistoryLoadState error={error} retry={retry} label="Loading workout to edit" />
           <BackLink to="/history">Back to history</BackLink>
+          <HistoryLoadState error={error} retry={retry} label="Loading workout to edit" />
         </>
       )}
     </Stack>
@@ -42,130 +43,66 @@ function SessionEdit({ id }: { id: string }) {
 
 function SessionForm({ session }: { session: Session }) {
   const navigate = useNavigate();
-  const notify = useSnackbar();
-  const [draft, setDraft] = useState(() => createSessionDraft(session));
-  const [fields, setFields] = useState<FieldErrors>({});
-  const [message, setMessage] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [selection, setSelection] = useState<Exercise[] | null>(null);
-  const [removal, setRemoval] = useState<Removal | null>(null);
-  const requestPending = useRef(false);
-  const focusError = useErrorFocus(saving);
-  const active = useRef(false);
-  const detailPath = `/history/${session.id}`;
+  const phone = useMediaQuery(useTheme().breakpoints.down('md'), { noSsr: true });
+  const editor = useSessionEditor(session);
+  const { draft, fields, message, saving, selection, removal, detailPath } = editor;
+  const [discarding, setDiscarding] = useState(false);
   const remaining = maxEntries - draft.exercises.length;
 
-  useEffect(() => {
-    active.current = true;
-    return () => { active.current = false; };
-  }, []);
-
-  function clearError(path: string) {
-    setFields((previous) => Object.fromEntries(Object.entries(previous).filter(([key]) => key !== path && !key.startsWith(`${path}.`))));
-    setMessage('');
-  }
-
-  function changeText(key: 'name' | 'sessionDate' | 'notes', value: string) {
-    setDraft((previous) => ({ ...previous, [key]: value }));
-    clearError(key);
-  }
-
-  function changeSets(id: number, sets: SessionExerciseDraft['sets'], path?: string) {
-    setDraft((previous) => ({
-      ...previous,
-      exercises: previous.exercises.map((entry) => entry.id === id ? { ...entry, sets } : entry),
-    }));
-    if (path) clearError(path);
-  }
-
-  function remove() {
-    if (!removal) return;
-    const { exercise, setId } = removal;
-    const path = `exercises.${exercise.id}`;
-    if (setId === undefined) {
-      setDraft((previous) => ({ ...previous, exercises: previous.exercises.filter(({ id }) => id !== exercise.id) }));
-      clearError(path);
-    } else {
-      changeSets(exercise.id, exercise.sets.filter(({ id }) => id !== setId), `${path}.sets.${setId}`);
-    }
-    setRemoval(null);
-  }
-
-  function addExercises() {
-    if (!selection) return;
-    const exercises = selection.map(({ id, name, muscleGroup }) => ({
-      id, name, muscleGroup, deleted: false, sets: [{ id: 1, weight: '', reps: '' }],
-    }));
-    setDraft((previous) => ({ ...previous, exercises: [...previous.exercises, ...exercises] }));
-    setFields((previous) => ({ ...previous, exercises: '' }));
-    setMessage('');
-    setSelection(null);
-  }
-
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (requestPending.current || selection || removal) return;
-    const form = event.currentTarget;
-    const { input, fields: invalid } = prepareSessionUpdate(draft);
-    setFields(invalid);
-    setMessage('');
-    if (Object.keys(invalid).length > 0) {
-      setMessage('Please check the highlighted fields.');
-      focusError(form);
-      return;
-    }
-
-    requestPending.current = true;
-    setSaving(true);
-    try {
-      await updateSession(session.id, input);
-      notify('Workout updated');
-      if (active.current) navigate(detailPath, { replace: true });
-    } catch (error) {
-      if (!active.current) return;
-      focusError(form);
-      setMessage(error instanceof ApiError ? error.message : 'Could not save your changes. Try again.');
-      if (error instanceof ApiError) setFields(remapSessionErrors(error.fields, draft.exercises));
-    } finally {
-      requestPending.current = false;
-      if (active.current) setSaving(false);
-    }
-  }
+  const add = (
+    <Button variant="contained" color="inherit" fullWidth startIcon={<Plus />} data-focus="add-exercises"
+      disabled={saving || remaining === 0} onClick={() => editor.setSelection([])}>Add exercises</Button>
+  );
+  const buttons = (
+    <Stack direction="row" justifyContent="flex-end" spacing={1}>
+      <Button color="inherit" disabled={saving} onClick={() => editor.changed() ? setDiscarding(true) : navigate(detailPath)}
+        sx={{ minHeight: { xs: 56, md: 44 } }}>Cancel</Button>
+      <Button type="submit" form={formId} variant="contained" loading={saving} disabled={selection !== null}
+        sx={{ flex: { xs: 1, md: 'none' }, minHeight: { xs: 56, md: 44 }, '&.Mui-focusVisible': { outlineColor: 'primary.contrastText', outlineOffset: -5 } }}>Save changes</Button>
+    </Stack>
+  );
 
   return (
-    <Stack component="form" noValidate onSubmit={(event) => void save(event)} spacing={2.5}>
+    <Stack component="form" id={formId} noValidate onSubmit={(event) => void editor.save(event)} spacing={2.5}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
         <TextField label="Workout name" required fullWidth value={draft.name} disabled={saving}
-          error={!!fields.name} helperText={fields.name} onChange={(event) => changeText('name', event.target.value)} />
+          error={!!fields.name} helperText={fields.name} onChange={(event) => editor.changeText('name', event.target.value)} />
         <TextField label="Workout date" type="date" required value={draft.sessionDate} disabled={saving}
-          error={!!fields.sessionDate} helperText={fields.sessionDate} onChange={(event) => changeText('sessionDate', event.target.value)}
+          error={!!fields.sessionDate} helperText={fields.sessionDate} onChange={(event) => editor.changeText('sessionDate', event.target.value)}
           slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: localToday() } }} sx={{ minWidth: { sm: 190 } }} />
       </Stack>
       <TextField label="Notes" multiline minRows={2} value={draft.notes} disabled={saving}
-        error={!!fields.notes} helperText={fields.notes} onChange={(event) => changeText('notes', event.target.value)} />
-      {draft.exercises.length === 0 && <EmptyState message="Add an exercise with at least one set to save this workout." />}
-      {draft.exercises.map((exercise, index) => (
-        <SessionExerciseEditor key={exercise.id} exercise={exercise} index={index} count={draft.exercises.length} fields={fields} disabled={saving}
-          onChange={(sets, path) => changeSets(exercise.id, sets, path)}
-          onMove={(offset) => setDraft((previous) => ({ ...previous, exercises: moveItem(previous.exercises, index, offset) }))}
-          onRemove={() => setRemoval({ exercise })}
-          onRemoveSet={(setId) => setRemoval({ exercise, setId })} />
-      ))}
-      <Stack direction="row" useFlexGap flexWrap="wrap" alignItems="center" gap={1}>
-        <Button variant="outlined" disabled={saving || remaining === 0} onClick={() => setSelection([])}>Add exercises</Button>
-        {remaining === 0 && <Typography variant="caption" color="text.secondary">50-exercise limit reached</Typography>}
-      </Stack>
+        error={!!fields.notes} helperText={fields.notes} onChange={(event) => editor.changeText('notes', event.target.value)} />
       {fields.exercises && <Alert severity="error">{fields.exercises}</Alert>}
+      <Box role="status" sx={visuallyHidden}>{editor.announcement}</Box>
+      {draft.exercises.length ? (
+        <>
+          <Box component="ol" aria-label="Exercises" sx={{ ...surface, m: 0, p: 0, listStyle: 'none', '& > li + li': { borderTop: 1, borderColor: 'divider' } }}>
+            {draft.exercises.map((exercise, index) => <SessionExerciseEditor key={exercise.id} exercise={exercise} index={index} editor={editor} />)}
+          </Box>
+          <Box>
+            {add}
+            {remaining === 0 && (
+              <Typography variant="caption" component="p" color="text.secondary" textAlign="center" sx={{ mt: 0.5 }}>50-exercise limit reached</Typography>
+            )}
+          </Box>
+        </>
+      ) : <EmptyState message="Add an exercise with at least one set to save this workout." action={add} />}
       {message && <Alert severity="error">{message}</Alert>}
-      <Stack direction="row" gap={1}>
-        <Button type="submit" variant="contained" loading={saving}>Save changes</Button>
-        <Button component={Link} to={detailPath} disabled={saving}>Cancel</Button>
-      </Stack>
+      {phone ? (
+        <Dock>
+          <Box sx={{ bgcolor: 'background.default', px: 2, py: 1, maxWidth: 720, mx: 'auto' }}>{buttons}</Box>
+        </Dock>
+      ) : (
+        <Box sx={{ position: 'sticky', bottom: dockHeight, zIndex: 2, bgcolor: 'background.default', py: 1.5 }}>{buttons}</Box>
+      )}
       <SessionExercisePicker selection={selection} excludedIds={draft.exercises.map(({ id }) => id)}
-        onSelectionChange={setSelection} onAdd={addExercises} />
-      <ConfirmDialog open={removal !== null} title={removal?.setId === undefined ? 'Remove this exercise?' : 'Remove this set?'}
+        onSelectionChange={editor.setSelection} onAdd={editor.addExercises} />
+      <ConfirmDialog open={removal !== null} title="Remove this exercise?"
         description="The logged values will be removed from this workout when you save."
-        confirmLabel="Remove" onCancel={() => setRemoval(null)} onConfirm={remove} />
+        confirmLabel="Remove" onCancel={() => editor.setRemoval(null)} onConfirm={editor.removeExercise} />
+      <ConfirmDialog open={discarding} title="Discard changes?" description="Your unsaved changes to this workout will be lost."
+        confirmLabel="Discard changes" cancelLabel="Keep editing" onCancel={() => setDiscarding(false)} onConfirm={() => navigate(detailPath)} />
     </Stack>
   );
 }

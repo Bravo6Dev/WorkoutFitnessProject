@@ -1,4 +1,4 @@
-import { touchTarget } from '../../../theme';
+import { touchTarget } from '../../theme';
 
 /** Shared by the column labels and the set rows, so they line up. */
 export const setColumns = {
