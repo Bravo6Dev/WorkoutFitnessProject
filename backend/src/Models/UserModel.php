@@ -24,24 +24,4 @@ final class UserModel extends Model
         )->fetch();
     }
 
-    public function updateName(int $userId, string $name): array|false
-    {
-        return $this->query('
-            UPDATE users SET name = ?, updated_at = now() WHERE id = ?
-            RETURNING id, name, phone
-        ', [$name, $userId])->fetch();
-    }
-
-    public function passwordHash(int $userId): string|false
-    {
-        return $this->query('SELECT password_hash FROM users WHERE id = ?', [$userId])->fetchColumn();
-    }
-
-    public function updatePassword(int $userId, string $currentHash, string $newHash): bool
-    {
-        return $this->query('
-            UPDATE users SET password_hash = ?, updated_at = now()
-            WHERE id = ? AND password_hash = ?
-        ', [$newHash, $userId, $currentHash])->rowCount() !== 0;
-    }
 }

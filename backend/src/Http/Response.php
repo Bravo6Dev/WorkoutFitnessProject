@@ -31,7 +31,6 @@ final class Response
                 'code' => $error->errorCode,
                 'message' => $error->getMessage(),
                 'fields' => (object) $error->fields,
-                ...($error->details === [] ? [] : ['details' => $error->details]),
             ],
         ], $error->status);
     }

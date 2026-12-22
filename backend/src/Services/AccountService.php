@@ -76,41 +76,6 @@ final class AccountService
         return $token;
     }
 
-    public function updateName(int $userId, array $input): array
-    {
-        $validator = new Validator();
-        $name = $validator->string($input['name'] ?? null, 'name', 2, 100);
-        $validator->throwIfInvalid();
-
-        $user = $this->users->updateName($userId, $name);
-        if ($user === false) {
-            throw ApiException::unauthorized();
-        }
-
-        return $user;
-    }
-
-    public function changePassword(int $userId, array $input): void
-    {
-        $validator = new Validator();
-        $current = $validator->string($input['currentPassword'] ?? null, 'currentPassword', 8, 64, false);
-        $new = self::confirmedPassword($validator, $input, 'newPassword', 'newPasswordConfirmation');
-        $validator->throwIfInvalid();
-
-        $hash = $this->users->passwordHash($userId);
-
-        if ($hash === false || !self::verifyPassword($current, $hash)) {
-            throw ApiException::validation(['currentPassword' => 'The current password is incorrect.']);
-        }
-        if ($current === $new) {
-            throw ApiException::validation(['newPassword' => 'Choose a different password.']);
-        }
-
-        if (!$this->users->updatePassword($userId, $hash, self::passwordHash($new))) {
-            throw ApiException::validation(['currentPassword' => 'The current password is incorrect.']);
-        }
-    }
-
     private static function validPhone(mixed $phone): bool
     {
         return is_string($phone) && preg_match('/^09[0-9]{8}$/D', $phone) === 1;

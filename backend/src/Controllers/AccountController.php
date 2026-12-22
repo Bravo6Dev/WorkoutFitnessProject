@@ -42,16 +42,4 @@ final class AccountController extends Controller
         Response::json(AccountView::user($this->user($request)));
     }
 
-    public function update(Request $request): void
-    {
-        $user = $this->user($request);
-        Response::json(AccountView::user($this->accounts->updateName($user['id'], $request->json())));
-    }
-
-    public function password(Request $request): void
-    {
-        $user = $this->user($request);
-        $this->accounts->changePassword($user['id'], $request->json());
-        Response::noContent();
-    }
 }

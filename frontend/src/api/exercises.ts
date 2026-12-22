@@ -34,5 +34,5 @@ export function saveExercise(body: ExerciseInput, id?: number) {
 }
 
 export function deleteExercise(id: number) {
-  return apiRequest<{ mode: 'hard' | 'soft' }>(`/exercises/${id}`, { method: 'DELETE' });
+  return apiRequest<void>(`/exercises/${id}`, { method: 'DELETE' });
 }

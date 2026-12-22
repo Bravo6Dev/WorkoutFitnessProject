@@ -30,7 +30,7 @@ final class ExerciseController extends Controller
     {
         $user = $this->user($request);
         $exerciseId = $this->parseId($id, 'Exercise not found.');
-        Response::json(ExerciseView::detail($this->exercises->show($user['id'], $exerciseId)));
+        Response::json(ExerciseView::summary($this->exercises->show($user['id'], $exerciseId)));
     }
 
     public function create(Request $request): void
@@ -50,6 +50,7 @@ final class ExerciseController extends Controller
     {
         $user = $this->user($request);
         $exerciseId = $this->parseId($id, 'Exercise not found.');
-        Response::json(ExerciseView::deletion($this->exercises->delete($user['id'], $exerciseId)));
+        $this->exercises->delete($user['id'], $exerciseId);
+        Response::noContent();
     }
 }

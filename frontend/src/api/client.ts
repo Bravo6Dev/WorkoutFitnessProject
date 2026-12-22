@@ -17,7 +17,6 @@ export class ApiError extends Error {
     public readonly status: number,
     message: string,
     public readonly fields: FieldErrors = {},
-    public readonly details: { routines?: string[] } = {},
   ) {
     super(message);
   }
@@ -54,7 +53,6 @@ export async function apiRequest<T>(path: string, options: Options = {}): Promis
       response.status,
       payload?.error?.message ?? 'The service is temporarily unavailable. Please try again.',
       payload?.error?.fields,
-      payload?.error?.details,
     );
   }
 

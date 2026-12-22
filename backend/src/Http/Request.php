@@ -31,7 +31,7 @@ final class Request
         return $this->query[$key] ?? null;
     }
 
-    public function json(bool $associative = true): array
+    public function json(): array
     {
         $body = file_get_contents('php://input');
         if ($body === false) {
@@ -39,7 +39,7 @@ final class Request
         }
 
         try {
-            $decoded = json_decode($body, $associative, 512, JSON_THROW_ON_ERROR);
+            $decoded = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
             throw new ApiException(400, 'validation_error', 'The request body must contain valid JSON.');
         }

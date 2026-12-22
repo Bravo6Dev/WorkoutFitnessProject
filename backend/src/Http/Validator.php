@@ -53,56 +53,15 @@ final class Validator
         return true;
     }
 
-    public function integer(mixed $value, string $field, int $min, int $max): ?int
-    {
-        if (!is_int($value) || $value < $min || $value > $max) {
-            $this->errors[$field] = "Enter a whole number from $min to $max.";
-            return null;
-        }
-
-        return $value;
-    }
-
-    public function decimal(mixed $value, string $field, float $min, float $max): ?float
-    {
-        if ((!is_float($value) && !is_int($value))
-            || !is_finite((float) $value)
-            || $value < $min || $value > $max
-            || (float) $value !== round($value, 2)
-        ) {
-            $this->errors[$field] = "Enter a number from $min to $max with up to two decimal places.";
-            return null;
-        }
-
-        return (float) $value;
-    }
-
-    public function date(mixed $value, string $field, ?string $today = null): ?string
-    {
-        if (!is_string($value) || !preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $value, $parts)
-            || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
-            || ($today !== null && $value > $today)
-        ) {
-            $this->errors[$field] = $today === null
-                ? 'Enter a valid date in YYYY-MM-DD format.'
-                : 'Enter a valid date that is today or earlier.';
-            return null;
-        }
-
-        return $value;
-    }
-
     public function reject(string $field, string $message): void
     {
         $this->errors[$field] = $message;
     }
 
-    public function throwIfInvalid(?string $message = null): void
+    public function throwIfInvalid(): void
     {
         if ($this->errors !== []) {
-            throw $message === null
-                ? ApiException::validation($this->errors)
-                : new ApiException(422, 'validation_error', $message, $this->errors);
+            throw ApiException::validation($this->errors);
         }
     }
 }

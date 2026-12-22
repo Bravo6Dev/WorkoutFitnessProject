@@ -77,28 +77,11 @@ final class ExerciseService
         }
     }
 
-    public function delete(int $owner, int $id): string
+    public function delete(int $owner, int $id): void
     {
-        return $this->transaction(function () use ($owner, $id): string {
+        $this->transaction(function () use ($owner, $id): void {
             $this->lockWritable($owner, $id);
-            $routines = $this->exercises->routineNames($id);
-
-            if ($routines !== []) {
-                throw new ApiException(
-                    409,
-                    'conflict',
-                    'Remove this exercise from your routines before deleting it.',
-                    details: ['routines' => $routines],
-                );
-            }
-
-            if ($this->exercises->hasSessionReferences($id)) {
-                $this->exercises->softDelete($id);
-                return 'soft';
-            }
-
-            $this->exercises->hardDelete($id);
-            return 'hard';
+            $this->exercises->delete($id);
         });
     }
 
